@@ -1,6 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { createClient } from '@/lib/supabase/server'
-import { createClient as createSupabaseClient } from '@supabase/supabase-js'
+import { createClient, createAdminClient } from '@/lib/supabase/server'
 
 export async function GET(
   _request: NextRequest,
@@ -28,6 +27,7 @@ export async function GET(
         status,
         created_at,
         created_by,
+        company_domain,
         creator:users!projects_created_by_fkey (
           id,
           full_name,
@@ -37,6 +37,13 @@ export async function GET(
       .eq('id', id)
       .maybeSingle()
 
+    // Projects are only visible inside the company that owns them
+    const { data: currentUser } = await supabase
+      .from('users')
+      .select('company_domain')
+      .eq('id', user.id)
+      .single()
+
     if (projectError) {
       console.error('[projects/id] Fetch error:', projectError)
       return NextResponse.json(
@@ -45,8 +52,8 @@ export async function GET(
       )
     }
 
-    if (!project) {
-      console.warn(`[projects/id] No project found for id=${id} — likely RLS blocking or project does not exist`)
+    if (!project || !currentUser?.company_domain || project.company_domain !== currentUser.company_domain) {
+      console.warn(`[projects/id] No project found for id=${id} — not in user's company, RLS blocking, or does not exist`)
       return NextResponse.json(
         { error: 'Project not found' },
         { status: 404 }
@@ -83,11 +90,8 @@ export async function GET(
       .single()
 
     // Get all approved contributors (distinct users) using admin client to bypass RLS
-    // (safe because we already verified the current user has access to this project)
-    const supabaseAdmin = createSupabaseClient(
-      process.env.NEXT_PUBLIC_SUPABASE_URL!,
-      process.env.SUPABASE_SERVICE_ROLE_KEY!
-    )
+    // (safe because we already checked the project belongs to the current user's company)
+    const supabaseAdmin = createAdminClient()
     const { data: approvedContributions } = await supabaseAdmin
       .from('contributions')
       .select('user_id, users(id, full_name, avatar_url, email)')

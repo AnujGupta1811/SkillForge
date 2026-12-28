@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { getUserAIConfig } from '@/lib/get-user-api-key'
 import { callAI } from '@/lib/ai-call'
+import { parseGenerateProject } from '@/lib/validation'
 
 export async function POST(req: NextRequest) {
     try {
@@ -17,7 +18,11 @@ export async function POST(req: NextRequest) {
           return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
         }
 
-        const { problem, skill, difficulty } = await req.json()
+        const parsed = parseGenerateProject(await req.json().catch(() => null))
+        if (!parsed.ok) {
+          return NextResponse.json({ error: parsed.error }, { status: 400 })
+        }
+        const { problem, skill, difficulty } = parsed.value
 
         console.log('[generate-project] Request received:', { title: problem?.title, skill, difficulty })
 
@@ -27,9 +32,9 @@ An engineer selected this problem to solve:
 Title: ${problem.title}
 Description: ${problem.description}
 Source: ${problem.source}
-Tags: ${problem.tags?.join(', ')}
-Difficulty: ${difficulty}
-Skill focus: ${skill}
+Tags: ${problem.tags.join(', ')}
+Difficulty: ${difficulty || 'not specified'}
+Skill focus: ${skill || 'not specified'}
 
 Generate a complete project spec they can build to solve this problem.
 Return ONLY valid JSON, no markdown, no explanation.
@@ -52,7 +57,7 @@ Return ONLY valid JSON, no markdown, no explanation.
 Rules:
 - Generate exactly 5-7 features
 - Features should be ordered from foundational to advanced
-- Tech stack should match the skill: ${skill}
+- Tech stack should match the skill: ${skill || 'the problem'}
 - Keep feature titles short (4-6 words max)
 - Each feature must have a "type" field: one of "Backend", "Frontend", "API", "Testing", "DevOps", or "Feature"
 - Make it genuinely useful, not a toy project`

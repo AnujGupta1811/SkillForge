@@ -4,10 +4,29 @@ import { fetchHackerNews } from '@/lib/apis/hackernews'
 import { fetchStackOverflow } from '@/lib/apis/stackoverflow'
 import { getUserAIConfig } from '@/lib/get-user-api-key'
 import { callAI } from '@/lib/ai-call'
+import { parseProblemSearch } from '@/lib/validation'
 
 export async function POST(req: NextRequest) {
   try {
-    const { skill, subtopics, difficulty, sources } = await req.json()
+    // Check sign-in (and that an AI key exists) before calling any outside APIs
+    let config: { provider: string; apiKey: string }
+    try {
+      config = await getUserAIConfig()
+    } catch (e: any) {
+      if (e.message === 'NO_API_KEY') {
+        return NextResponse.json({
+          error: 'NO_API_KEY',
+          message: 'Please add your Anthropic or Gemini API key in Settings to use this feature.'
+        }, { status: 402 })
+      }
+      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+    }
+
+    const parsed = parseProblemSearch(await req.json().catch(() => null))
+    if (!parsed.ok) {
+      return NextResponse.json({ error: parsed.error }, { status: 400 })
+    }
+    const { skill, subtopics, difficulty, sources } = parsed.value
     console.log('[/api/problems] Request:', { skill, subtopics, difficulty, sources })
 
     const fetchers: { name: string; promise: Promise<any> }[] = []
@@ -73,19 +92,6 @@ Use human-readable source names: "GitHub Issues", "Hacker News", "Stack Overflow
 Map the difficulty to title case: "Beginner", "Intermediate", or "Advanced".`
 
     console.log('[/api/problems] Calling AI API...')
-
-    let config: { provider: string; apiKey: string }
-    try {
-      config = await getUserAIConfig()
-    } catch (e: any) {
-      if (e.message === 'NO_API_KEY') {
-        return NextResponse.json({
-          error: 'NO_API_KEY',
-          message: 'Please add your Anthropic or Gemini API key in Settings to use this feature.'
-        }, { status: 402 })
-      }
-      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
-    }
 
     const raw = await callAI(config, prompt)
     console.log('[/api/problems] AI response received')

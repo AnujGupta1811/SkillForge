@@ -73,11 +73,12 @@ npm install
 cp .env.example .env.local
 ```
 
-Fill in `.env.local`:
+Fill in `.env.local` (see `.env.example` for the full list):
 
 ```env
 NEXT_PUBLIC_SUPABASE_URL=your_supabase_url
-NEXT_PUBLIC_SUPABASE_ANON_KEY=your_supabase_anon_key
+NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=your_supabase_publishable_key
+SUPABASE_SERVICE_ROLE_KEY=your_supabase_service_role_key
 ```
 
 > Users bring their own AI API key (Anthropic or Gemini) via the in-app settings. No server-side key required.

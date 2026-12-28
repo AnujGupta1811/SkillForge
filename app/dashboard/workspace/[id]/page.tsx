@@ -304,11 +304,13 @@ export default function WorkspacePage({
   async function handleApprove(feature: Feature) {
     updateFeatureLocally(feature.id, { status: "done" })
     try {
-      await fetch(`/api/features/${feature.id}`, {
+      const res = await fetch(`/api/features/${feature.id}`, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ status: "done" }),
       })
+      // The server can refuse (e.g. already approved by another click): put the card back
+      if (!res.ok) updateFeatureLocally(feature.id, { status: feature.status })
     } catch (err) {
       console.error("Failed to approve:", err)
       updateFeatureLocally(feature.id, { status: feature.status })

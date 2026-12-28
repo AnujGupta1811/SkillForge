@@ -2,6 +2,9 @@ import { NextRequest, NextResponse } from 'next/server'
 import { createClient, createAdminClient } from '@/lib/supabase/server'
 import { sendEmail } from '@/lib/emails/send'
 import { contributionApprovedEmail, contributionRejectedEmail } from '@/lib/emails/templates'
+import { canDecideContribution, POINTS } from '@/lib/feature-rules'
+import { awardPoints } from '@/lib/points'
+import { isUuid } from '@/lib/validation'
 
 export async function PATCH(
   req: NextRequest,
@@ -9,6 +12,9 @@ export async function PATCH(
 ) {
   try {
     const { id } = await params
+    if (!isUuid(id)) {
+      return NextResponse.json({ error: 'Contribution not found' }, { status: 404 })
+    }
     const supabase = await createClient()
     const { data: { user } } = await supabase.auth.getUser()
 
@@ -16,7 +22,7 @@ export async function PATCH(
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
     }
 
-    const { action } = await req.json()
+    const { action } = (await req.json().catch(() => ({}))) ?? {}
 
     if (action !== 'approve' && action !== 'reject') {
       return NextResponse.json(
@@ -53,28 +59,52 @@ export async function PATCH(
       )
     }
 
-    if (action === 'approve') {
-      // Update contribution status
-      const { error: updateError } = await supabase
+    // A request can only be decided once (approving it again used to add points again)
+    if (!canDecideContribution(contribution.status)) {
+      return NextResponse.json(
+        { error: `This request was already ${contribution.status}` },
+        { status: 409 }
+      )
+    }
+
+    // Writes use the server key once the lead check above has passed
+    const adminClient = createAdminClient()
+
+    // Saves only if the request is still pending, so two clicks can't both succeed
+    const decide = (newStatus: 'approved' | 'rejected') =>
+      adminClient
         .from('contributions')
-        .update({ status: 'approved' })
+        .update({ status: newStatus })
         .eq('id', id)
+        .eq('status', 'pending')
+        .select('id')
+        .maybeSingle()
+
+    if (action === 'approve') {
+      const { data: decided, error: updateError } = await decide('approved')
 
       if (updateError) {
         console.error('[contributions/id] Update error:', updateError)
         return NextResponse.json({ error: updateError.message }, { status: 500 })
       }
+      if (!decided) {
+        return NextResponse.json({ error: 'This request was already decided' }, { status: 409 })
+      }
 
-      // Assign the feature to the contributor AND set status to in_progress
+      // Assign the feature to the contributor AND set status to in_progress,
+      // but only while nobody else has it (approving a second request used to take it away from the first)
       let updatedFeature = null
       if (contribution.feature_id) {
-        const { data: featureData, error: featureError } = await supabase
+        const { data: featureData, error: featureError } = await adminClient
           .from('features')
           .update({
             assigned_to: contribution.user_id,
             status: 'in_progress',
           })
           .eq('id', contribution.feature_id)
+          .eq('project_id', contribution.project_id) // only features in the lead's own project
+          .eq('status', 'todo')
+          .is('assigned_to', null)
           .select(`
             id,
             project_id,
@@ -89,34 +119,25 @@ export async function PATCH(
               avatar_url
             )
           `)
-          .single()
+          .maybeSingle()
 
-        if (featureError) {
-          console.error('[contributions/id] Feature update error:', featureError)
-        } else {
-          updatedFeature = featureData
+        if (featureError || !featureData) {
+          if (featureError) console.error('[contributions/id] Feature update error:', featureError)
+          // The feature is already taken: put the request back to pending and give no points
+          await adminClient.from('contributions').update({ status: 'pending' }).eq('id', id)
+          return NextResponse.json(
+            { error: 'This feature is already assigned to someone. Decline this request instead.' },
+            { status: 409 }
+          )
         }
+        updatedFeature = featureData
       }
 
-      // Award 10 points to the contributor
-      const adminClient = createAdminClient()
-      const { error: rpcError } = await adminClient.rpc('increment_points', {
-        user_id: contribution.user_id,
-        amount: 10,
+      // Award points to the contributor (once: the request can't be approved again)
+      await awardPoints(adminClient, contribution.user_id, POINTS.contributionApproved, 'contribution_approved', {
+        project_id: contribution.project_id,
+        contribution_id: contribution.id,
       })
-      if (rpcError) console.error('[contributions/id] RPC increment_points error:', rpcError)
-
-      // Log point event
-      const { error: insertError } = await adminClient.from('point_events').insert({
-        user_id: contribution.user_id,
-        event_type: 'contribution_approved',
-        points: 10,
-        metadata: {
-          project_id: contribution.project_id,
-          contribution_id: contribution.id,
-        },
-      })
-      if (insertError) console.error('[contributions/id] point_events insert error:', insertError)
 
       // Notify the engineer their contribution was approved
       const [{ data: engineer }, { data: projectData }] = await Promise.all([
@@ -138,18 +159,17 @@ export async function PATCH(
       return NextResponse.json({ success: true, action, feature: updatedFeature })
     } else {
       // Reject: update status
-      const { error: updateError } = await supabase
-        .from('contributions')
-        .update({ status: 'rejected' })
-        .eq('id', id)
+      const { data: decided, error: updateError } = await decide('rejected')
 
       if (updateError) {
         console.error('[contributions/id] Update error:', updateError)
         return NextResponse.json({ error: updateError.message }, { status: 500 })
       }
+      if (!decided) {
+        return NextResponse.json({ error: 'This request was already decided' }, { status: 409 })
+      }
 
       // Notify the engineer their request was declined
-      const adminClient = createAdminClient()
       const [
         { data: engineer },
         { data: featureData },

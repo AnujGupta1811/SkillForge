@@ -39,7 +39,7 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
 
   const { data: engineer } = await supabase
     .from('users')
-    .select('*')
+    .select('id, full_name, avatar_url, email, role, points')
     .eq('id', targetId)
     .eq('company_domain', profile.company_domain)
     .single()
