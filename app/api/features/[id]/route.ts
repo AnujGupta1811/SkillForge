@@ -3,6 +3,7 @@ import { createClient, createAdminClient } from '@/lib/supabase/server'
 import { sendEmail } from '@/lib/emails/send'
 import { featureInReviewEmail, featureCompletedEmail, featureChangesRequestedEmail } from '@/lib/emails/templates'
 import { checkFeatureMove, POINTS } from '@/lib/feature-rules'
+import { awardPoints } from '@/lib/points'
 import { isUuid, parseFeatureUpdate } from '@/lib/validation'
 
 export async function PATCH(
@@ -206,22 +207,10 @@ export async function PATCH(
     if (status === 'done' && feature.assigned_to) {
       const awardUserId = feature.assigned_to
 
-      const { error: rpcError } = await adminClient.rpc('increment_points', {
-        user_id: awardUserId,
-        amount: POINTS.featureCompleted,
+      await awardPoints(adminClient, awardUserId, POINTS.featureCompleted, 'feature_completed', {
+        project_id: feature.project_id,
+        feature_id: feature.id,
       })
-      if (rpcError) console.error('[features/id] RPC increment_points error:', rpcError)
-
-      const { error: insertError } = await adminClient.from('point_events').insert({
-        user_id: awardUserId,
-        event_type: 'feature_completed',
-        points: POINTS.featureCompleted,
-        metadata: {
-          project_id: feature.project_id,
-          feature_id: feature.id,
-        },
-      })
-      if (insertError) console.error('[features/id] point_events insert error:', insertError)
 
       // Email the contributor — skip if lead marked their own feature done
       if (project?.created_by && awardUserId !== project.created_by) {

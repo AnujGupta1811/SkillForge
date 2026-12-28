@@ -1,16 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { createClient } from '@/lib/supabase/server'
-import { createClient as createSupabaseClient } from '@supabase/supabase-js'
+import { createClient, createAdminClient } from '@/lib/supabase/server'
 import { POINTS } from '@/lib/feature-rules'
+import { awardPoints } from '@/lib/points'
 import { parsePublishProject } from '@/lib/validation'
-
-// Admin client that bypasses RLS — used only for server-side mutations
-function createAdminClient() {
-    return createSupabaseClient(
-        process.env.NEXT_PUBLIC_SUPABASE_URL!,
-        process.env.SUPABASE_SERVICE_ROLE_KEY!
-    )
-}
 
 export async function POST(req: NextRequest) {
     try {
@@ -93,17 +85,8 @@ export async function POST(req: NextRequest) {
             return NextResponse.json({ error: 'Could not save the features, so the project was not published. Please try again.' }, { status: 500 })
         }
 
-        // Award points for publishing a project (best-effort)
-        await admin.from('point_events').insert({
-            user_id: user.id,
-            event_type: 'project_published',
-            points: POINTS.projectPublished,
-            metadata: { project_id: project.id },
-        }).then(() => { }, (e: any) => console.warn('[publish-project] Points event warning:', e))
-
-        // Update total points on user (best-effort)
-        await admin.rpc('increment_points', { user_id: user.id, amount: POINTS.projectPublished })
-            .then(() => { }, (e: any) => console.warn('[publish-project] Increment points warning:', e))
+        // Award points for publishing a project (a failure is logged, the project stays published)
+        await awardPoints(admin, user.id, POINTS.projectPublished, 'project_published', { project_id: project.id })
 
         console.log('[publish-project] Published project:', project.id)
         return NextResponse.json({ project_id: project.id })

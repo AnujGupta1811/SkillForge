@@ -149,7 +149,8 @@ export async function GET(_req: NextRequest) {
   const { data: { user } } = await supabase.auth.getUser()
   if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
 
-  const { data } = await supabase
+  // Key columns are server-only in the database, so read them with the server key (own row only)
+  const { data } = await createAdminClient()
     .from('users')
     .select('anthropic_api_key, gemini_api_key, preferred_ai_provider')
     .eq('id', user.id)

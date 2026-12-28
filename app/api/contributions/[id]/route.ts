@@ -3,6 +3,7 @@ import { createClient, createAdminClient } from '@/lib/supabase/server'
 import { sendEmail } from '@/lib/emails/send'
 import { contributionApprovedEmail, contributionRejectedEmail } from '@/lib/emails/templates'
 import { canDecideContribution, POINTS } from '@/lib/feature-rules'
+import { awardPoints } from '@/lib/points'
 import { isUuid } from '@/lib/validation'
 
 export async function PATCH(
@@ -133,23 +134,10 @@ export async function PATCH(
       }
 
       // Award points to the contributor (once: the request can't be approved again)
-      const { error: rpcError } = await adminClient.rpc('increment_points', {
-        user_id: contribution.user_id,
-        amount: POINTS.contributionApproved,
+      await awardPoints(adminClient, contribution.user_id, POINTS.contributionApproved, 'contribution_approved', {
+        project_id: contribution.project_id,
+        contribution_id: contribution.id,
       })
-      if (rpcError) console.error('[contributions/id] RPC increment_points error:', rpcError)
-
-      // Log point event
-      const { error: insertError } = await adminClient.from('point_events').insert({
-        user_id: contribution.user_id,
-        event_type: 'contribution_approved',
-        points: POINTS.contributionApproved,
-        metadata: {
-          project_id: contribution.project_id,
-          contribution_id: contribution.id,
-        },
-      })
-      if (insertError) console.error('[contributions/id] point_events insert error:', insertError)
 
       // Notify the engineer their contribution was approved
       const [{ data: engineer }, { data: projectData }] = await Promise.all([

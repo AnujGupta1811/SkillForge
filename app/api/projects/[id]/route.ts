@@ -1,6 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { createClient } from '@/lib/supabase/server'
-import { createClient as createSupabaseClient } from '@supabase/supabase-js'
+import { createClient, createAdminClient } from '@/lib/supabase/server'
 
 export async function GET(
   _request: NextRequest,
@@ -92,10 +91,7 @@ export async function GET(
 
     // Get all approved contributors (distinct users) using admin client to bypass RLS
     // (safe because we already checked the project belongs to the current user's company)
-    const supabaseAdmin = createSupabaseClient(
-      process.env.NEXT_PUBLIC_SUPABASE_URL!,
-      process.env.SUPABASE_SERVICE_ROLE_KEY!
-    )
+    const supabaseAdmin = createAdminClient()
     const { data: approvedContributions } = await supabaseAdmin
       .from('contributions')
       .select('user_id, users(id, full_name, avatar_url, email)')
