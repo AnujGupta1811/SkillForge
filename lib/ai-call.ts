@@ -1,3 +1,5 @@
+import { AI_MODELS } from '@/lib/ai-models'
+
 export async function callAI(
   config: { provider: string; apiKey: string },
   prompt: string
@@ -6,7 +8,7 @@ export async function callAI(
     const Anthropic = (await import('@anthropic-ai/sdk')).default
     const anthropic = new Anthropic({ apiKey: config.apiKey })
     const message = await anthropic.messages.create({
-      model: 'claude-sonnet-4-20250514',
+      model: AI_MODELS.anthropic,
       max_tokens: 2000,
       messages: [{ role: 'user', content: prompt }],
     })
@@ -15,7 +17,7 @@ export async function callAI(
 
   if (config.provider === 'gemini') {
     const res = await fetch(
-      'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent',
+      `https://generativelanguage.googleapis.com/v1beta/models/${AI_MODELS.gemini}:generateContent`,
       {
         method: 'POST',
         headers: {

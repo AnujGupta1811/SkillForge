@@ -34,8 +34,8 @@ export function DifficultySelector({
             className={cn(
               "rounded-full px-4 py-2 text-sm font-medium transition-colors",
               isSelected
-                ? "bg-violet-600 text-white"
-                : "border border-slate-200 bg-white text-slate-700 hover:bg-slate-50"
+                ? "bg-primary text-primary-foreground"
+                : "border border-border bg-card text-foreground hover:bg-muted/50"
             )}
           >
             {level.label}

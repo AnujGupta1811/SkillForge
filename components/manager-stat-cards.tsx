@@ -1,12 +1,4 @@
-import { Users, Activity, FolderOpen, AlertCircle } from "lucide-react"
-
-interface StatCard {
-  value: string | number
-  label: string
-  icon: React.ElementType
-  iconColor: string
-  valueColor?: string
-}
+import { Users, FolderOpen, CheckCircle2, Trophy } from "lucide-react"
 
 interface ManagerStatCardsProps {
   stats: {
@@ -18,52 +10,28 @@ interface ManagerStatCardsProps {
   isLoading?: boolean
 }
 
+// Team summary: four plain numbers, read left to right
 export function ManagerStatCards({ stats, isLoading }: ManagerStatCardsProps) {
-  const cards: StatCard[] = [
-    {
-      value: isLoading ? "..." : stats?.total_engineers || 0,
-      label: "Total Engineers",
-      icon: Users,
-      iconColor: "text-[#7c3aed]",
-    },
-    {
-      value: isLoading ? "..." : stats?.total_projects || 0,
-      label: "Active Projects",
-      icon: FolderOpen,
-      iconColor: "text-[#7c3aed]",
-    },
-    {
-      value: isLoading ? "..." : stats?.total_features_completed || 0,
-      label: "Features Completed",
-      icon: Activity,
-      iconColor: "text-[#15803d]",
-      valueColor: "text-[#15803d]",
-    },
-    {
-      value: isLoading ? "..." : stats?.avg_points || 0,
-      label: "Avg Points",
-      icon: AlertCircle,
-      iconColor: "text-[#b45309]",
-      valueColor: "text-[#b45309]",
-    },
+  const cards = [
+    { label: "Engineers", value: stats?.total_engineers ?? 0, icon: Users },
+    { label: "Projects", value: stats?.total_projects ?? 0, icon: FolderOpen },
+    { label: "Features completed", value: stats?.total_features_completed ?? 0, icon: CheckCircle2 },
+    { label: "Average points", value: stats?.avg_points ?? 0, icon: Trophy },
   ]
 
   return (
     <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-      {cards.map((stat) => (
-        <div
-          key={stat.label}
-          className="rounded-xl bg-[#f8fafc] p-5 border border-slate-200"
-        >
-          <div className="flex items-center justify-between">
-            <div>
-              <p className={`text-2xl font-bold ${stat.valueColor || "text-[#0f172a]"}`}>
-                {stat.value}
-              </p>
-              <p className="mt-1 text-sm text-[#64748b]">{stat.label}</p>
-            </div>
-            <stat.icon className={`h-6 w-6 ${stat.iconColor}`} />
+      {cards.map((card) => (
+        <div key={card.label} className="flex items-start justify-between gap-3 rounded-xl border border-border bg-card p-5">
+          <div className="flex flex-col gap-1">
+            {isLoading ? (
+              <span className="h-8 w-12 rounded-md bg-muted motion-safe:animate-pulse" aria-hidden="true" />
+            ) : (
+              <span className="text-2xl font-bold tabular-nums text-foreground">{card.value}</span>
+            )}
+            <span className="text-sm text-muted-foreground">{card.label}</span>
           </div>
+          <card.icon className="h-5 w-5 text-muted-foreground" aria-hidden="true" />
         </div>
       ))}
     </div>

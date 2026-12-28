@@ -18,8 +18,8 @@ interface ProjectTimelineProps {
 }
 
 const roleStyles = {
-  lead: "bg-[#ede9fe] text-[#6d28d9]",
-  contributor: "bg-[#e2e8f0] text-[#475569]",
+  lead: "bg-ember-soft text-ember-strong",
+  contributor: "bg-muted text-muted-foreground",
 }
 
 const roleLabels = {
@@ -30,13 +30,13 @@ const roleLabels = {
 function getStatusStyle(status: string) {
   switch (status) {
     case "active":
-      return "bg-[#dcfce7] text-[#15803d]"
+      return "bg-success-soft text-success"
     case "completed":
-      return "bg-[#dbeafe] text-[#1d4ed8]"
+      return "bg-info-soft text-info"
     case "archived":
-      return "bg-[#f1f5f9] text-[#64748b]"
+      return "bg-muted text-muted-foreground"
     default:
-      return "bg-[#f1f5f9] text-[#64748b]"
+      return "bg-muted text-muted-foreground"
   }
 }
 
@@ -54,15 +54,15 @@ export function ProjectTimeline({
     <div className="space-y-4">
       {!hideHeader && (
         <div>
-          <h3 className="text-lg font-semibold text-[#0f172a]">My projects</h3>
-          <p className="text-sm text-[#64748b]">
+          <h3 className="text-lg font-semibold text-foreground">My projects</h3>
+          <p className="text-sm text-muted-foreground">
             Projects you have created or contributed to.
           </p>
         </div>
       )}
 
       {projects.length === 0 ? (
-        <p className="py-6 text-center text-sm text-[#64748b]">
+        <p className="py-6 text-center text-sm text-muted-foreground">
           No projects yet — find a problem to get started
         </p>
       ) : (
@@ -79,12 +79,12 @@ export function ProjectTimeline({
                 onClick={() =>
                   router.push(`/dashboard/workspace/${project.id}`)
                 }
-                className="w-full rounded-xl border border-[#e2e8f0] bg-white p-5 text-left transition-shadow hover:shadow-md focus:outline-none focus:ring-2 focus:ring-[#7c3aed] focus:ring-offset-2"
+                className="w-full rounded-xl border border-border bg-card p-5 text-left transition-shadow hover:shadow-md focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2"
               >
                 <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                   {/* Left: name + badges */}
                   <div className="space-y-2">
-                    <p className="text-base font-semibold text-[#0f172a]">
+                    <p className="text-base font-semibold text-foreground">
                       {project.name}
                     </p>
                     <div className="flex flex-wrap items-center gap-2">
@@ -103,12 +103,12 @@ export function ProjectTimeline({
 
                   {/* Right: progress bar */}
                   <div className="min-w-[140px] space-y-1">
-                    <p className="text-xs text-[#64748b]">
+                    <p className="text-xs text-muted-foreground">
                       {project.feature_done} / {project.feature_total} features done
                     </p>
-                    <div className="h-1.5 w-full overflow-hidden rounded-full bg-[#ede9fe]">
+                    <div className="h-1.5 w-full overflow-hidden rounded-full bg-ember-soft">
                       <div
-                        className="h-full rounded-full bg-[#7c3aed] transition-all"
+                        className="h-full rounded-full bg-ember transition-all"
                         style={{ width: `${pct}%` }}
                       />
                     </div>

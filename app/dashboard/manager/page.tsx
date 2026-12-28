@@ -20,11 +20,11 @@ export default async function ManagerPage() {
 
   if (!profile || !['manager', 'platform_admin'].includes(profile.role)) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-gray-50 px-4">
-        <div className="mx-auto w-full max-w-md rounded-xl border border-gray-200 bg-white p-8 text-center shadow-sm">
-          <h2 className="mb-2 text-2xl font-bold text-gray-900">Access Restricted</h2>
-          <p className="mb-6 text-gray-600">This page is only available to managers and admins.</p>
-          <Button asChild className="w-full bg-violet-600 hover:bg-violet-700">
+      <div className="flex min-h-screen items-center justify-center bg-muted/50 px-4">
+        <div className="mx-auto w-full max-w-md rounded-xl border border-border bg-card p-8 text-center shadow-sm">
+          <h2 className="mb-2 text-2xl font-bold text-foreground">Access Restricted</h2>
+          <p className="mb-6 text-muted-foreground">This page is only available to managers and admins.</p>
+          <Button asChild className="w-full bg-primary hover:bg-primary/90">
             <Link href="/dashboard">Back to Dashboard</Link>
           </Button>
         </div>

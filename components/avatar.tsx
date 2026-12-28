@@ -39,12 +39,12 @@ export function Avatar({ url, name, size = 'md' }: AvatarProps) {
 
   return (
     <div
-      className={`flex items-center justify-center rounded-full font-bold text-white ${textClass}`}
+      className={`flex items-center justify-center rounded-full font-bold text-ember-foreground ${textClass}`}
       style={{
         width: px,
         height: px,
         minWidth: px,
-        backgroundColor: '#7c3aed',
+        backgroundColor: 'var(--ember)',
       }}
       aria-label={name}
     >

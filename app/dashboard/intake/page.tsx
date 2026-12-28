@@ -75,25 +75,25 @@ export default function IntakePage() {
   }
 
   return (
-    <div className="flex min-h-screen bg-white">
+    <div className="flex min-h-screen bg-card pt-14 lg:pt-0">
       <Sidebar activeHref="/dashboard/intake" />
 
       {/* Main content */}
-      <main className="flex-1 pt-14 lg:pt-0">
+      <main className="flex-1">
         <div className="mx-auto max-w-2xl px-4 py-12 lg:px-8 lg:py-16">
           {/* Page header */}
           <div className="mb-8">
-            <h1 className="text-3xl font-bold tracking-tight text-slate-900 lg:text-4xl">
+            <h1 className="text-3xl font-bold tracking-tight text-foreground lg:text-4xl">
               What do you want to learn?
             </h1>
-            <p className="mt-3 text-lg text-slate-600">
+            <p className="mt-3 text-lg text-muted-foreground">
               Tell us your focus area and we&apos;ll find real problems from
               GitHub, Hacker News, and Stack Overflow for you to work on.
             </p>
           </div>
 
           {/* Form card */}
-          <Card className="border-slate-200 shadow-sm">
+          <Card className="border-border shadow-sm">
             <CardContent className="pt-6">
               <form onSubmit={handleSubmit}>
                 <FieldGroup>
@@ -119,7 +119,7 @@ export default function IntakePage() {
                   <Field>
                     <FieldLabel htmlFor="subtopic">
                       Subtopic{" "}
-                      <span className="font-normal text-slate-500">
+                      <span className="font-normal text-muted-foreground">
                         (optional)
                       </span>
                     </FieldLabel>
@@ -149,7 +149,7 @@ export default function IntakePage() {
                   <Field>
                     <FieldLabel>
                       Where to search{" "}
-                      <span className="font-normal text-slate-500">
+                      <span className="font-normal text-muted-foreground">
                         (optional)
                       </span>
                     </FieldLabel>
@@ -162,22 +162,22 @@ export default function IntakePage() {
                   {/* Error message */}
                   {error && (
                     <div className="space-y-4">
-                      <div className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+                      <div className="rounded-lg border border-destructive/30 bg-destructive-soft px-4 py-3 text-sm text-destructive">
                         {error}
                       </div>
                       
                       {showSettingsPrompt && (
-                        <div className="bg-violet-50 border border-violet-200 rounded-xl p-4 flex items-center justify-between">
+                        <div className="bg-ember-soft border border-ember/30 rounded-xl p-4 flex items-center justify-between">
                           <div>
-                            <p className="text-sm font-medium text-violet-900">API Key Required</p>
-                            <p className="text-xs text-violet-700">
+                            <p className="text-sm font-medium text-ember-strong">API Key Required</p>
+                            <p className="text-xs text-ember-strong">
                               Add your Anthropic or Gemini API key in Settings to use AI features.
                               Gemini has a free tier — no credit card needed.
                             </p>
                           </div>
                           <a
                             href="/dashboard/settings"
-                            className="bg-violet-600 text-white text-sm px-4 py-2 rounded-lg hover:bg-violet-700"
+                            className="bg-primary text-primary-foreground text-sm px-4 py-2 rounded-lg hover:bg-primary/90"
                           >
                             Go to Settings
                           </a>
@@ -190,7 +190,7 @@ export default function IntakePage() {
                   <Button
                     type="submit"
                     disabled={!skill.trim() || isLoading}
-                    className="mt-2 h-12 w-full bg-violet-600 text-base font-medium text-white hover:bg-violet-700"
+                    className="mt-2 h-12 w-full bg-primary text-base font-medium text-primary-foreground hover:bg-primary/90"
                   >
                     {isLoading ? (
                       <>

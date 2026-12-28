@@ -54,13 +54,13 @@ export function TechStackInput({ value, onChange }: TechStackInputProps) {
             {value.map((tag) => (
                 <span
                     key={tag}
-                    className="inline-flex items-center gap-1.5 rounded-full bg-[#f1f5f9] px-3 py-1 text-sm font-medium text-[#475569]"
+                    className="inline-flex items-center gap-1.5 rounded-full bg-muted px-3 py-1 text-sm font-medium text-muted-foreground"
                 >
                     {tag}
                     <button
                         type="button"
                         onClick={() => remove(tag)}
-                        className="-mr-1 rounded-full p-0.5 text-[#64748b] transition-colors hover:bg-[#e2e8f0] hover:text-[#0f172a]"
+                        className="-mr-1 rounded-full p-0.5 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
                         aria-label={`Remove ${tag}`}
                     >
                         <X className="h-3 w-3" />
@@ -76,13 +76,13 @@ export function TechStackInput({ value, onChange }: TechStackInputProps) {
                     onBlur={commit}
                     onKeyDown={handleKeyDown}
                     placeholder="Technology name"
-                    className="h-7 rounded-full border border-[#e2e8f0] bg-white px-3 text-sm text-[#0f172a] outline-none ring-[#7c3aed]/20 placeholder:text-[#94a3b8] focus:border-[#7c3aed] focus:ring-2"
+                    className="h-7 rounded-full border border-border bg-card px-3 text-sm text-foreground outline-none ring-ring/20 placeholder:text-muted-foreground focus:border-ember focus:ring-2"
                 />
             ) : (
                 <button
                     type="button"
                     onClick={startAdding}
-                    className="inline-flex items-center gap-1 rounded-full border border-dashed border-[#cbd5e1] px-3 py-1 text-sm font-medium text-[#64748b] transition-colors hover:border-[#7c3aed] hover:text-[#7c3aed]"
+                    className="inline-flex items-center gap-1 rounded-full border border-dashed border-input px-3 py-1 text-sm font-medium text-muted-foreground transition-colors hover:border-ember hover:text-ember"
                 >
                     <Plus className="h-3 w-3" />
                     Add technology

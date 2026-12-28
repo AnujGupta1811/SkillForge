@@ -47,7 +47,7 @@ function Avatar({ name, avatarUrl }: { name: string; avatarUrl?: string | null }
   return (
     <div
       className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-xs font-semibold"
-      style={{ backgroundColor: "#ede9fe", color: "#7c3aed" }}
+      style={{ backgroundColor: "var(--ember-soft)", color: "var(--ember-strong)" }}
       aria-hidden="true"
     >
       {getInitials(name)}
@@ -103,7 +103,7 @@ export function KanbanCard({
         <Button
           size="sm"
           disabled
-          className="h-8 cursor-not-allowed bg-[#f1f5f9] text-[#94a3b8] hover:bg-[#f1f5f9]"
+          className="h-8 cursor-not-allowed bg-muted text-muted-foreground hover:bg-muted"
         >
           Request Pending…
         </Button>
@@ -117,7 +117,7 @@ export function KanbanCard({
           size="sm"
           onClick={() => handleAction("start", () => onStartFeature(feature))}
           disabled={actionLoading === "start"}
-          className="h-8 bg-[#7c3aed] text-white hover:bg-[#6d28d9]"
+          className="h-8 bg-primary text-primary-foreground hover:bg-primary/90"
         >
           {actionLoading === "start" ? (
             <>
@@ -139,7 +139,7 @@ export function KanbanCard({
           variant="outline"
           onClick={() => handleAction("request", () => onRequestContribute(feature))}
           disabled={actionLoading === "request"}
-          className="h-8 border-[#7c3aed] text-[#7c3aed] hover:bg-[#ede9fe] hover:text-[#7c3aed]"
+          className="h-8 border-ember text-ember hover:bg-ember-soft hover:text-ember"
         >
           {actionLoading === "request" ? (
             <>
@@ -159,7 +159,7 @@ export function KanbanCard({
         <Button
           size="sm"
           onClick={() => onSubmit(feature)}
-          className="h-8 bg-[#7c3aed] text-white hover:bg-[#6d28d9]"
+          className="h-8 bg-primary text-primary-foreground hover:bg-primary/90"
         >
           Submit for Review
         </Button>
@@ -174,8 +174,7 @@ export function KanbanCard({
             size="sm"
             onClick={() => handleAction("approve", () => onApprove(feature))}
             disabled={actionLoading === "approve"}
-            className="h-8 flex-1 text-white hover:opacity-90"
-            style={{ backgroundColor: "#22c55e" }}
+            className="h-8 flex-1 bg-success text-primary-foreground hover:bg-success/90"
           >
             {actionLoading === "approve" ? (
               <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -191,7 +190,7 @@ export function KanbanCard({
             variant="outline"
             onClick={() => handleAction("changes", () => onRequestChanges(feature))}
             disabled={actionLoading === "changes"}
-            className="h-8 flex-1 border-[#f97316] text-[#f97316] hover:bg-[#fff7ed] hover:text-[#f97316]"
+            className="h-8 flex-1 border-warning/40 text-warning hover:bg-warning-soft hover:text-warning"
           >
             {actionLoading === "changes" ? (
               <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -210,22 +209,22 @@ export function KanbanCard({
   return (
     <div
       className={cn(
-        "flex flex-col gap-3 rounded-xl border bg-white p-4 shadow-sm transition",
+        "flex flex-col gap-3 rounded-xl border bg-card p-4 shadow-sm transition",
         muted && "opacity-80"
       )}
-      style={{ borderColor: "#e2e8f0" }}
+      style={{ borderColor: "var(--border)" }}
     >
       <div className="flex items-start justify-between gap-2">
         <h4
           className="text-sm font-semibold leading-snug text-pretty"
-          style={{ color: "#0f172a" }}
+          style={{ color: "var(--foreground)" }}
         >
           {feature.title}
         </h4>
         {column === "done" && (
           <Check
             className="h-4 w-4 shrink-0"
-            style={{ color: "#15803d" }}
+            style={{ color: "var(--success)" }}
             aria-label="Completed"
           />
         )}
@@ -234,7 +233,7 @@ export function KanbanCard({
       {feature.description && (
         <p
           className="line-clamp-2 text-xs leading-relaxed"
-          style={{ color: "#64748b" }}
+          style={{ color: "var(--muted-foreground)" }}
         >
           {feature.description}
         </p>
@@ -242,11 +241,11 @@ export function KanbanCard({
 
       {/* Show engineer's review notes to the lead when card is in review */}
       {column === "in_review" && isLeadEngineer && feature.review_notes && (
-        <div className="rounded-md border border-[#e2e8f0] bg-[#f8fafc] p-2.5">
-          <p className="mb-1 text-[10px] font-semibold uppercase tracking-wide text-[#94a3b8]">
+        <div className="rounded-md border border-border bg-muted/50 p-2.5">
+          <p className="mb-1 text-[10px] font-semibold uppercase tracking-wide text-muted-foreground">
             Notes from engineer
           </p>
-          <p className="text-xs text-[#475569] whitespace-pre-wrap line-clamp-3">
+          <p className="text-xs text-muted-foreground whitespace-pre-wrap line-clamp-3">
             {feature.review_notes}
           </p>
         </div>
@@ -254,11 +253,11 @@ export function KanbanCard({
 
       {/* Show lead's change request feedback to the assigned engineer */}
       {column === "in_progress" && isAssignedToMe && feature.review_comments && (
-        <div className="rounded-md border border-[#fed7aa] bg-[#fff7ed] p-2.5">
-          <p className="mb-1 text-[10px] font-semibold uppercase tracking-wide text-[#f97316]">
+        <div className="rounded-md border border-warning/30 bg-warning-soft p-2.5">
+          <p className="mb-1 text-[10px] font-semibold uppercase tracking-wide text-warning">
             Changes requested
           </p>
-          <p className="text-xs text-[#92400e] whitespace-pre-wrap line-clamp-3">
+          <p className="text-xs text-warning whitespace-pre-wrap line-clamp-3">
             {feature.review_comments}
           </p>
         </div>
@@ -266,7 +265,7 @@ export function KanbanCard({
 
       <div
         className="mt-1 flex items-center justify-between gap-2 border-t pt-3"
-        style={{ borderColor: "#e2e8f0" }}
+        style={{ borderColor: "var(--border)" }}
       >
         {feature.assigned_user ? (
           <div className="flex items-center gap-2 min-w-0">
@@ -276,16 +275,16 @@ export function KanbanCard({
             />
             <span
               className="truncate text-xs font-medium"
-              style={{ color: "#0f172a" }}
+              style={{ color: "var(--foreground)" }}
             >
               {feature.assigned_user.full_name}
               {isAssignedToMe && (
-                <span className="ml-1 text-[#7c3aed]">(you)</span>
+                <span className="ml-1 text-ember">(you)</span>
               )}
             </span>
           </div>
         ) : (
-          <span className="text-xs italic" style={{ color: "#64748b" }}>
+          <span className="text-xs italic" style={{ color: "var(--muted-foreground)" }}>
             Unassigned
           </span>
         )}

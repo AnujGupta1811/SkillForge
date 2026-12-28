@@ -5,10 +5,10 @@ import { KanbanCard, type ColumnId, statusToColumn } from "@/components/kanban-c
 import type { Feature } from "@/lib/types"
 
 const columns: { id: ColumnId; label: string; bg: string; headerColor: string; pillBg: string }[] = [
-  { id: "todo", label: "To Do", bg: "#f8fafc", headerColor: "#475569", pillBg: "#e2e8f0" },
-  { id: "in_progress", label: "In Progress", bg: "#eff6ff", headerColor: "#1d4ed8", pillBg: "#dbeafe" },
-  { id: "in_review", label: "In Review", bg: "#fefce8", headerColor: "#b45309", pillBg: "#fef3c7" },
-  { id: "done", label: "Done", bg: "#f0fdf4", headerColor: "#15803d", pillBg: "#dcfce7" },
+  { id: "todo", label: "To Do", bg: "var(--muted)", headerColor: "var(--muted-foreground)", pillBg: "var(--border)" },
+  { id: "in_progress", label: "In Progress", bg: "var(--muted)", headerColor: "var(--ember-strong)", pillBg: "var(--ember-soft)" },
+  { id: "in_review", label: "In Review", bg: "var(--muted)", headerColor: "var(--warning)", pillBg: "var(--warning-soft)" },
+  { id: "done", label: "Done", bg: "var(--muted)", headerColor: "var(--success)", pillBg: "var(--success-soft)" },
 ]
 
 interface KanbanBoardProps {
@@ -66,7 +66,7 @@ export function KanbanBoard({
               {colFeatures.length === 0 ? (
                 <p
                   className="rounded-lg border border-dashed py-6 text-center text-xs"
-                  style={{ borderColor: "#e2e8f0", color: "#64748b" }}
+                  style={{ borderColor: "var(--border)", color: "var(--muted-foreground)" }}
                 >
                   No tasks
                 </p>

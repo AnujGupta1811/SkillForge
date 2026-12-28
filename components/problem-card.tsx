@@ -25,15 +25,15 @@ interface ProblemCardProps {
 }
 
 const sourceStyles: Record<ProblemSource, string> = {
-  "GitHub Issues": "bg-[#dbeafe] text-[#1d4ed8]",
-  "Hacker News": "bg-[#ffedd5] text-[#c2410c]",
-  "Stack Overflow": "bg-[#fef9c3] text-[#854d0e]",
+  "GitHub Issues": "bg-info-soft text-info",
+  "Hacker News": "bg-warning-soft text-warning",
+  "Stack Overflow": "bg-warning-soft text-warning",
 }
 
 const difficultyStyles: Record<ProblemDifficulty, string> = {
-  Beginner: "bg-[#dcfce7] text-[#15803d]",
-  Intermediate: "bg-[#fef9c3] text-[#854d0e]",
-  Advanced: "bg-[#fee2e2] text-[#b91c1c]",
+  Beginner: "bg-success-soft text-success",
+  Intermediate: "bg-warning-soft text-warning",
+  Advanced: "bg-destructive-soft text-destructive",
 }
 
 export function ProblemCard({ problem, selected, onSelect }: ProblemCardProps) {
@@ -42,8 +42,8 @@ export function ProblemCard({ problem, selected, onSelect }: ProblemCardProps) {
   return (
     <article
       className={cn(
-        "rounded-xl border bg-white p-5 transition-all sm:p-6",
-        selected ? "border-[#7c3aed] ring-2 ring-[#ede9fe]" : "border-[#e2e8f0] hover:border-[#cbd5e1]",
+        "rounded-xl border bg-card p-5 transition-all sm:p-6",
+        selected ? "border-ember ring-2 ring-ember-soft" : "border-border hover:border-input",
       )}
     >
       <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
@@ -70,19 +70,19 @@ export function ProblemCard({ problem, selected, onSelect }: ProblemCardProps) {
           </div>
 
           {/* Title */}
-          <h3 className="mt-3 text-lg font-semibold leading-snug text-[#0f172a] text-pretty">
+          <h3 className="mt-3 text-lg font-semibold leading-snug text-foreground text-pretty">
             {problem.title}
           </h3>
 
           {/* Description */}
-          <p className="mt-1.5 text-sm leading-6 text-[#64748b] text-pretty">{problem.description}</p>
+          <p className="mt-1.5 text-sm leading-6 text-muted-foreground text-pretty">{problem.description}</p>
 
           {/* Tags */}
           <div className="mt-3 flex flex-wrap gap-1.5">
             {problem.tags.map((tag) => (
               <span
                 key={tag}
-                className="inline-flex items-center rounded-md bg-[#f1f5f9] px-2 py-0.5 text-xs font-medium text-[#475569]"
+                className="inline-flex items-center rounded-md bg-muted px-2 py-0.5 text-xs font-medium text-muted-foreground"
               >
                 {tag}
               </span>
@@ -93,7 +93,7 @@ export function ProblemCard({ problem, selected, onSelect }: ProblemCardProps) {
           <button
             type="button"
             onClick={() => setExpanded((v) => !v)}
-            className="mt-4 inline-flex items-center gap-1 text-sm font-medium text-[#7c3aed] hover:text-[#6d28d9] transition-colors"
+            className="mt-4 inline-flex items-center gap-1 text-sm font-medium text-ember hover:text-ember-strong transition-colors"
             aria-expanded={expanded}
             aria-controls={`ai-summary-${problem.id}`}
           >
@@ -113,8 +113,8 @@ export function ProblemCard({ problem, selected, onSelect }: ProblemCardProps) {
             )}
           >
             <div className="overflow-hidden">
-              <div className="rounded-lg border border-[#ede9fe] bg-[#faf5ff] p-3">
-                <p className="text-sm leading-6 text-[#475569] text-pretty">{problem.aiSummary}</p>
+              <div className="rounded-lg border border-ember/30 bg-ember-soft p-3">
+                <p className="text-sm leading-6 text-muted-foreground text-pretty">{problem.aiSummary}</p>
               </div>
             </div>
           </div>
@@ -128,8 +128,8 @@ export function ProblemCard({ problem, selected, onSelect }: ProblemCardProps) {
             className={cn(
               "inline-flex w-full items-center justify-center gap-1.5 rounded-lg border px-4 py-2 text-sm font-medium transition-all sm:w-auto",
               selected
-                ? "border-[#7c3aed] bg-[#7c3aed] text-white hover:bg-[#6d28d9]"
-                : "border-[#7c3aed] bg-white text-[#7c3aed] hover:bg-[#faf5ff]",
+                ? "border-ember bg-primary text-primary-foreground hover:bg-primary/90"
+                : "border-ember bg-card text-ember hover:bg-ember-soft",
             )}
             aria-pressed={selected}
           >

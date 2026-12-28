@@ -16,22 +16,22 @@ export function ResultsContextBar({
   changeHref = "/dashboard/intake",
 }: ResultsContextBarProps) {
   return (
-    <div className="flex flex-col gap-2 rounded-xl border border-[#e2e8f0] bg-[#f8fafc] px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
-      <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-[#475569]">
-        <span className="font-medium text-[#0f172a]">Showing results for:</span>
-        <span className="font-medium text-[#0f172a]">{skill}</span>
-        <span aria-hidden className="text-[#cbd5e1]">
+    <div className="flex flex-col gap-2 rounded-xl border border-border bg-muted/50 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted-foreground">
+        <span className="font-medium text-foreground">Showing results for:</span>
+        <span className="font-medium text-foreground">{skill}</span>
+        <span aria-hidden className="text-muted-foreground/60">
           ·
         </span>
-        <span className="font-medium text-[#0f172a]">{difficulty}</span>
-        <span aria-hidden className="text-[#cbd5e1]">
+        <span className="font-medium text-foreground">{difficulty}</span>
+        <span aria-hidden className="text-muted-foreground/60">
           ·
         </span>
-        <span className="text-[#475569]">{sources.join(", ")}</span>
+        <span className="text-muted-foreground">{sources.join(", ")}</span>
       </div>
       <Link
         href={changeHref}
-        className="inline-flex items-center gap-1.5 text-sm font-medium text-[#7c3aed] hover:text-[#6d28d9] transition-colors"
+        className="inline-flex items-center gap-1.5 text-sm font-medium text-ember hover:text-ember-strong transition-colors"
       >
         <SlidersHorizontal className="h-3.5 w-3.5" />
         Change filters

@@ -53,19 +53,19 @@ export function SubmitReviewModal({ feature, open, onOpenChange, onConfirm }: Su
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-lg">
         <DialogHeader>
-          <DialogTitle style={{ color: "#0f172a" }}>Submit feature for review</DialogTitle>
-          <DialogDescription style={{ color: "#64748b" }}>
+          <DialogTitle style={{ color: "var(--foreground)" }}>Submit feature for review</DialogTitle>
+          <DialogDescription style={{ color: "var(--muted-foreground)" }}>
             Describe what you built so the Lead Engineer can review your work.
           </DialogDescription>
         </DialogHeader>
 
         <form onSubmit={handleSubmit} className="flex flex-col gap-4">
-          <div className="rounded-lg border border-[#e2e8f0] bg-[#f8fafc] p-3">
-            <p className="text-sm font-medium text-[#0f172a]">{feature?.title}</p>
+          <div className="rounded-lg border border-border bg-muted/50 p-3">
+            <p className="text-sm font-medium text-foreground">{feature?.title}</p>
           </div>
 
           <div className="flex flex-col gap-2">
-            <Label htmlFor="review-notes" style={{ color: "#0f172a" }}>
+            <Label htmlFor="review-notes" style={{ color: "var(--foreground)" }}>
               Notes (optional)
             </Label>
             <Textarea
@@ -81,7 +81,7 @@ export function SubmitReviewModal({ feature, open, onOpenChange, onConfirm }: Su
             <Button
               type="submit"
               disabled={submitting}
-              className="w-full bg-[#7c3aed] text-white hover:bg-[#6d28d9]"
+              className="w-full bg-primary text-primary-foreground hover:bg-primary/90"
             >
               {submitting ? (
                 <>
@@ -96,7 +96,7 @@ export function SubmitReviewModal({ feature, open, onOpenChange, onConfirm }: Su
               type="button"
               variant="ghost"
               onClick={() => onOpenChange(false)}
-              style={{ color: "#64748b" }}
+              style={{ color: "var(--muted-foreground)" }}
             >
               Cancel
             </Button>
