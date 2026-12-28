@@ -83,11 +83,8 @@ function AuthContent() {
     if (error) {
       setError(error.message)
     } else if (signUpData.user) {
-      await fetch('/api/auth/send-verification', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ userId: signUpData.user.id, email }),
-      })
+      // The server reads who you are from the new session, not from the request body
+      await fetch('/api/auth/send-verification', { method: 'POST' })
       setEmailSent(true)
     }
     setLoading(false)

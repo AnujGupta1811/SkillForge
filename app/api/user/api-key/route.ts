@@ -1,5 +1,34 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { createClient } from '@/lib/supabase/server'
+import { createClient, createAdminClient } from '@/lib/supabase/server'
+import { encryptSecret, decryptSecret } from '@/lib/encryption'
+
+// Shows only the last 4 characters of a saved key
+function keyPreview(stored: string | null | undefined): string | null {
+  if (!stored) return null
+  try {
+    return '••••••••••••••••' + decryptSecret(stored).slice(-4)
+  } catch {
+    return '••••••••••••••••'
+  }
+}
+
+// Writes go through the server key: signed-in users can't update the users table directly
+async function saveUserFields(userId: string, fields: Record<string, string | null>) {
+  const { error } = await createAdminClient().from('users').update(fields).eq('id', userId)
+  return error
+}
+
+// Encrypts the key before saving; if the server has no encryption secret, nothing is saved
+async function saveApiKey(userId: string, column: 'anthropic_api_key' | 'gemini_api_key', apiKey: string) {
+  let encrypted: string
+  try {
+    encrypted = encryptSecret(apiKey)
+  } catch (e) {
+    console.error('[api-key] encryption failed:', e instanceof Error ? e.message : e)
+    return { message: 'The server is not set up to store API keys securely' }
+  }
+  return saveUserFields(userId, { [column]: encrypted })
+}
 
 export async function POST(req: NextRequest) {
   const supabase = await createClient()
@@ -13,15 +42,12 @@ export async function POST(req: NextRequest) {
     if (!['anthropic', 'gemini'].includes(preferred_provider)) {
       return NextResponse.json({ error: 'Invalid provider' }, { status: 400 })
     }
-    const { error } = await supabase
-      .from('users')
-      .update({ preferred_ai_provider: preferred_provider })
-      .eq('id', user.id)
+    const error = await saveUserFields(user.id, { preferred_ai_provider: preferred_provider })
     if (error) return NextResponse.json({ error: error.message }, { status: 500 })
     return NextResponse.json({ success: true })
   }
 
-  if (!api_key) {
+  if (typeof api_key !== 'string' || !api_key) {
     return NextResponse.json({ error: 'api_key is required' }, { status: 400 })
   }
 
@@ -61,10 +87,7 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: 'Could not validate Gemini API key' }, { status: 400 })
     }
 
-    const { error } = await supabase
-      .from('users')
-      .update({ gemini_api_key: api_key })
-      .eq('id', user.id)
+    const error = await saveApiKey(user.id, 'gemini_api_key', api_key)
     if (error) return NextResponse.json({ error: error.message }, { status: 500 })
     return NextResponse.json({ success: true })
   }
@@ -101,10 +124,7 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: 'Could not validate API key' }, { status: 400 })
   }
 
-  const { error } = await supabase
-    .from('users')
-    .update({ anthropic_api_key: api_key })
-    .eq('id', user.id)
+  const error = await saveApiKey(user.id, 'anthropic_api_key', api_key)
   if (error) return NextResponse.json({ error: error.message }, { status: 500 })
   return NextResponse.json({ success: true })
 }
@@ -117,11 +137,9 @@ export async function DELETE(req: NextRequest) {
   const { searchParams } = new URL(req.url)
   const provider = searchParams.get('provider') || 'anthropic'
 
-  if (provider === 'gemini') {
-    await supabase.from('users').update({ gemini_api_key: null }).eq('id', user.id)
-  } else {
-    await supabase.from('users').update({ anthropic_api_key: null }).eq('id', user.id)
-  }
+  const column = provider === 'gemini' ? 'gemini_api_key' : 'anthropic_api_key'
+  const error = await saveUserFields(user.id, { [column]: null })
+  if (error) return NextResponse.json({ error: error.message }, { status: 500 })
 
   return NextResponse.json({ success: true })
 }
@@ -140,15 +158,11 @@ export async function GET(_req: NextRequest) {
   return NextResponse.json({
     anthropic: {
       has_key: !!data?.anthropic_api_key,
-      key_preview: data?.anthropic_api_key
-        ? '••••••••••••••••' + data.anthropic_api_key.slice(-4)
-        : null
+      key_preview: keyPreview(data?.anthropic_api_key)
     },
     gemini: {
       has_key: !!data?.gemini_api_key,
-      key_preview: data?.gemini_api_key
-        ? '••••••••••••••••' + data.gemini_api_key.slice(-4)
-        : null
+      key_preview: keyPreview(data?.gemini_api_key)
     },
     preferred_provider: data?.preferred_ai_provider || 'anthropic'
   })

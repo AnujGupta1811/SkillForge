@@ -1,3 +1,13 @@
+// Names, titles and notes are typed by users, so escape them before putting them in HTML
+function esc(value: string): string {
+  return String(value)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;')
+}
+
 function emailShell(title: string, body: string): string {
   return `<!DOCTYPE html>
 <html lang="en">
@@ -46,15 +56,15 @@ export function verificationEmail({
   return emailShell('Verify your SkillForge account', `
     <h1 style="margin:0 0 12px;font-size:22px;font-weight:700;color:#0f172a;">Confirm your email</h1>
     <p style="margin:0 0 8px;font-size:15px;color:#475569;line-height:1.6;">
-      Thanks for signing up! Click the button below to verify <strong>${email}</strong> and activate your account.
+      Thanks for signing up! Click the button below to verify <strong>${esc(email)}</strong> and activate your account.
     </p>
     <p style="margin:0 0 28px;font-size:13px;color:#94a3b8;">This link expires in 24 hours.</p>
-    <a href="${verificationUrl}" style="display:inline-block;background:#7c3aed;color:#ffffff;font-size:15px;font-weight:600;text-decoration:none;padding:13px 28px;border-radius:8px;">
+    <a href="${esc(verificationUrl)}" style="display:inline-block;background:#7c3aed;color:#ffffff;font-size:15px;font-weight:600;text-decoration:none;padding:13px 28px;border-radius:8px;">
       Verify my email
     </a>
     <p style="margin:28px 0 0;font-size:12px;color:#94a3b8;line-height:1.6;">
       Or copy this link:<br/>
-      <span style="color:#7c3aed;word-break:break-all;">${verificationUrl}</span>
+      <span style="color:#7c3aed;word-break:break-all;">${esc(verificationUrl)}</span>
     </p>
   `)
 }
@@ -75,16 +85,16 @@ export function contributionRequestEmail({
   return emailShell('New contribution request on SkillForge', `
     <h1 style="margin:0 0 8px;font-size:21px;font-weight:700;color:#0f172a;">New contribution request</h1>
     <p style="margin:0 0 24px;font-size:15px;color:#475569;line-height:1.6;">
-      Hi ${leadName}, <strong>${engineerName}</strong> wants to contribute to your project.
+      Hi ${esc(leadName)}, <strong>${esc(engineerName)}</strong> wants to contribute to your project.
     </p>
     <table cellpadding="0" cellspacing="0" style="width:100%;background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;margin-bottom:24px;">
       <tr><td style="padding:16px 20px;">
         <p style="margin:0 0 8px;font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:#94a3b8;">Feature</p>
-        <p style="margin:0;font-size:15px;font-weight:600;color:#0f172a;">${featureTitle}</p>
+        <p style="margin:0;font-size:15px;font-weight:600;color:#0f172a;">${esc(featureTitle)}</p>
       </td></tr>
       <tr><td style="padding:0 20px 16px;">
         <p style="margin:0 0 4px;font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:#94a3b8;">Project</p>
-        <p style="margin:0;font-size:14px;color:#475569;">${projectName}</p>
+        <p style="margin:0;font-size:14px;color:#475569;">${esc(projectName)}</p>
       </td></tr>
     </table>
     <p style="margin:0;font-size:14px;color:#64748b;">Sign in to SkillForge to approve or reject this request.</p>
@@ -105,17 +115,17 @@ export function contributionApprovedEmail({
   return emailShell('Your contribution was approved', `
     <h1 style="margin:0 0 8px;font-size:21px;font-weight:700;color:#0f172a;">Contribution approved 🎉</h1>
     <p style="margin:0 0 24px;font-size:15px;color:#475569;line-height:1.6;">
-      Hi ${engineerName}, your contribution request was approved and the feature is now assigned to you.
+      Hi ${esc(engineerName)}, your contribution request was approved and the feature is now assigned to you.
       You've earned <strong>10 points</strong>.
     </p>
     <table cellpadding="0" cellspacing="0" style="width:100%;background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;margin-bottom:24px;">
       <tr><td style="padding:16px 20px;">
         <p style="margin:0 0 8px;font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:#94a3b8;">Feature assigned to you</p>
-        <p style="margin:0;font-size:15px;font-weight:600;color:#0f172a;">${featureTitle}</p>
+        <p style="margin:0;font-size:15px;font-weight:600;color:#0f172a;">${esc(featureTitle)}</p>
       </td></tr>
       <tr><td style="padding:0 20px 16px;">
         <p style="margin:0 0 4px;font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:#94a3b8;">Project</p>
-        <p style="margin:0;font-size:14px;color:#475569;">${projectName}</p>
+        <p style="margin:0;font-size:14px;color:#475569;">${esc(projectName)}</p>
       </td></tr>
     </table>
     <p style="margin:0;font-size:14px;color:#64748b;">Head to SkillForge to start working on it.</p>
@@ -136,16 +146,16 @@ export function contributionRejectedEmail({
   return emailShell('Contribution request declined', `
     <h1 style="margin:0 0 8px;font-size:21px;font-weight:700;color:#0f172a;">Contribution request declined</h1>
     <p style="margin:0 0 24px;font-size:15px;color:#475569;line-height:1.6;">
-      Hi ${engineerName}, the lead engineer has declined your contribution request.
+      Hi ${esc(engineerName)}, the lead engineer has declined your contribution request.
     </p>
     <table cellpadding="0" cellspacing="0" style="width:100%;background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;margin-bottom:24px;">
       <tr><td style="padding:16px 20px;">
         <p style="margin:0 0 8px;font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:#94a3b8;">Feature</p>
-        <p style="margin:0;font-size:15px;font-weight:600;color:#0f172a;">${featureTitle}</p>
+        <p style="margin:0;font-size:15px;font-weight:600;color:#0f172a;">${esc(featureTitle)}</p>
       </td></tr>
       <tr><td style="padding:0 20px 16px;">
         <p style="margin:0 0 4px;font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:#94a3b8;">Project</p>
-        <p style="margin:0;font-size:14px;color:#475569;">${projectName}</p>
+        <p style="margin:0;font-size:14px;color:#475569;">${esc(projectName)}</p>
       </td></tr>
     </table>
     <p style="margin:0;font-size:14px;color:#64748b;">You can browse other open features on the project board.</p>
@@ -170,22 +180,22 @@ export function featureInReviewEmail({
   const notesBlock = notes
     ? `<tr><td style="padding:0 20px 16px;">
         <p style="margin:0 0 4px;font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:#94a3b8;">Notes from contributor</p>
-        <p style="margin:0;font-size:14px;color:#475569;white-space:pre-wrap;">${notes}</p>
+        <p style="margin:0;font-size:14px;color:#475569;white-space:pre-wrap;">${esc(notes)}</p>
       </td></tr>`
     : ''
   return emailShell('Feature ready for review on SkillForge', `
     <h1 style="margin:0 0 8px;font-size:21px;font-weight:700;color:#0f172a;">Feature ready for review</h1>
     <p style="margin:0 0 24px;font-size:15px;color:#475569;line-height:1.6;">
-      Hi ${leadName}, <strong>${contributorName}</strong> has submitted a feature for your review.
+      Hi ${esc(leadName)}, <strong>${esc(contributorName)}</strong> has submitted a feature for your review.
     </p>
     <table cellpadding="0" cellspacing="0" style="width:100%;background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;margin-bottom:24px;">
       <tr><td style="padding:16px 20px;">
         <p style="margin:0 0 8px;font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:#94a3b8;">Feature</p>
-        <p style="margin:0;font-size:15px;font-weight:600;color:#0f172a;">${featureTitle}</p>
+        <p style="margin:0;font-size:15px;font-weight:600;color:#0f172a;">${esc(featureTitle)}</p>
       </td></tr>
       <tr><td style="padding:0 20px 16px;">
         <p style="margin:0 0 4px;font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:#94a3b8;">Project</p>
-        <p style="margin:0;font-size:14px;color:#475569;">${projectName}</p>
+        <p style="margin:0;font-size:14px;color:#475569;">${esc(projectName)}</p>
       </td></tr>
       ${notesBlock}
     </table>
@@ -209,20 +219,20 @@ export function featureChangesRequestedEmail({
   return emailShell('Changes requested on your feature', `
     <h1 style="margin:0 0 8px;font-size:21px;font-weight:700;color:#0f172a;">Changes requested</h1>
     <p style="margin:0 0 24px;font-size:15px;color:#475569;line-height:1.6;">
-      Hi ${contributorName}, the lead engineer has reviewed your feature and requested some changes.
+      Hi ${esc(contributorName)}, the lead engineer has reviewed your feature and requested some changes.
     </p>
     <table cellpadding="0" cellspacing="0" style="width:100%;background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;margin-bottom:24px;">
       <tr><td style="padding:16px 20px;">
         <p style="margin:0 0 8px;font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:#94a3b8;">Feature</p>
-        <p style="margin:0;font-size:15px;font-weight:600;color:#0f172a;">${featureTitle}</p>
+        <p style="margin:0;font-size:15px;font-weight:600;color:#0f172a;">${esc(featureTitle)}</p>
       </td></tr>
       <tr><td style="padding:0 20px 16px;">
         <p style="margin:0 0 4px;font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:#94a3b8;">Project</p>
-        <p style="margin:0;font-size:14px;color:#475569;">${projectName}</p>
+        <p style="margin:0;font-size:14px;color:#475569;">${esc(projectName)}</p>
       </td></tr>
       <tr><td style="padding:0 20px 20px;">
         <p style="margin:0 0 6px;font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:#94a3b8;">Feedback from lead</p>
-        <p style="margin:0;font-size:14px;color:#0f172a;background:#fff7ed;border:1px solid #fed7aa;border-radius:6px;padding:12px;white-space:pre-wrap;">${comments}</p>
+        <p style="margin:0;font-size:14px;color:#0f172a;background:#fff7ed;border:1px solid #fed7aa;border-radius:6px;padding:12px;white-space:pre-wrap;">${esc(comments)}</p>
       </td></tr>
     </table>
     <p style="margin:0;font-size:14px;color:#64748b;">Update your work and re-submit for review when ready.</p>
@@ -243,17 +253,17 @@ export function featureCompletedEmail({
   return emailShell('Your feature was marked as done', `
     <h1 style="margin:0 0 8px;font-size:21px;font-weight:700;color:#0f172a;">Feature completed 🚀</h1>
     <p style="margin:0 0 24px;font-size:15px;color:#475569;line-height:1.6;">
-      Hi ${contributorName}, the lead engineer has marked your feature as done.
+      Hi ${esc(contributorName)}, the lead engineer has marked your feature as done.
       You've earned <strong>20 points</strong> for completing it.
     </p>
     <table cellpadding="0" cellspacing="0" style="width:100%;background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;margin-bottom:24px;">
       <tr><td style="padding:16px 20px;">
         <p style="margin:0 0 8px;font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:#94a3b8;">Completed feature</p>
-        <p style="margin:0;font-size:15px;font-weight:600;color:#0f172a;">${featureTitle}</p>
+        <p style="margin:0;font-size:15px;font-weight:600;color:#0f172a;">${esc(featureTitle)}</p>
       </td></tr>
       <tr><td style="padding:0 20px 16px;">
         <p style="margin:0 0 4px;font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:#94a3b8;">Project</p>
-        <p style="margin:0;font-size:14px;color:#475569;">${projectName}</p>
+        <p style="margin:0;font-size:14px;color:#475569;">${esc(projectName)}</p>
       </td></tr>
     </table>
     <p style="margin:0;font-size:14px;color:#64748b;">Check your dashboard to see your updated points and rank.</p>

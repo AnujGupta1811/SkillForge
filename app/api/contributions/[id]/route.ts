@@ -53,9 +53,12 @@ export async function PATCH(
       )
     }
 
+    // Writes use the server key once the lead check above has passed
+    const adminClient = createAdminClient()
+
     if (action === 'approve') {
       // Update contribution status
-      const { error: updateError } = await supabase
+      const { error: updateError } = await adminClient
         .from('contributions')
         .update({ status: 'approved' })
         .eq('id', id)
@@ -68,13 +71,14 @@ export async function PATCH(
       // Assign the feature to the contributor AND set status to in_progress
       let updatedFeature = null
       if (contribution.feature_id) {
-        const { data: featureData, error: featureError } = await supabase
+        const { data: featureData, error: featureError } = await adminClient
           .from('features')
           .update({
             assigned_to: contribution.user_id,
             status: 'in_progress',
           })
           .eq('id', contribution.feature_id)
+          .eq('project_id', contribution.project_id) // only features in the lead's own project
           .select(`
             id,
             project_id,
@@ -99,7 +103,6 @@ export async function PATCH(
       }
 
       // Award 10 points to the contributor
-      const adminClient = createAdminClient()
       const { error: rpcError } = await adminClient.rpc('increment_points', {
         user_id: contribution.user_id,
         amount: 10,
@@ -138,7 +141,7 @@ export async function PATCH(
       return NextResponse.json({ success: true, action, feature: updatedFeature })
     } else {
       // Reject: update status
-      const { error: updateError } = await supabase
+      const { error: updateError } = await adminClient
         .from('contributions')
         .update({ status: 'rejected' })
         .eq('id', id)
@@ -149,7 +152,6 @@ export async function PATCH(
       }
 
       // Notify the engineer their request was declined
-      const adminClient = createAdminClient()
       const [
         { data: engineer },
         { data: featureData },

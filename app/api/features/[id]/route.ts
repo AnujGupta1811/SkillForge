@@ -44,7 +44,7 @@ export async function PATCH(
     // Check authorization: only assigned user or project creator can update
     const { data: project } = await supabase
       .from('projects')
-      .select('created_by')
+      .select('created_by, company_domain')
       .eq('id', feature.project_id)
       .single()
 
@@ -56,6 +56,32 @@ export async function PATCH(
         { error: 'Only the assigned user or project lead can update feature status' },
         { status: 403 }
       )
+    }
+
+    // Only the project lead can reassign a feature or write review comments
+    if (!isCreator && (assigned_to !== undefined || review_comments !== undefined)) {
+      return NextResponse.json(
+        { error: 'Only the project lead can reassign a feature or leave review comments' },
+        { status: 403 }
+      )
+    }
+
+    const adminClient = createAdminClient()
+
+    // A feature can only be assigned to someone in the project's company
+    if (assigned_to) {
+      const { data: assignee } = await adminClient
+        .from('users')
+        .select('company_domain')
+        .eq('id', assigned_to)
+        .maybeSingle()
+
+      if (!assignee || assignee.company_domain !== project?.company_domain) {
+        return NextResponse.json(
+          { error: 'A feature can only be assigned to someone in your company' },
+          { status: 400 }
+        )
+      }
     }
 
     // Build the update payload
@@ -72,8 +98,8 @@ export async function PATCH(
       )
     }
 
-    // Update the feature
-    const { data: updated, error: updateError } = await supabase
+    // Update the feature (server key; the permission checks above decide who gets here)
+    const { data: updated, error: updateError } = await adminClient
       .from('features')
       .update(updatePayload)
       .eq('id', id)
@@ -99,8 +125,6 @@ export async function PATCH(
       console.error('[features/id] Update error:', updateError)
       return NextResponse.json({ error: updateError.message }, { status: 500 })
     }
-
-    const adminClient = createAdminClient()
 
     // Notify lead engineer when a feature is submitted for review
     if (status === 'in_review' && project?.created_by && project.created_by !== user.id) {

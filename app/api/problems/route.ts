@@ -7,6 +7,20 @@ import { callAI } from '@/lib/ai-call'
 
 export async function POST(req: NextRequest) {
   try {
+    // Check sign-in (and that an AI key exists) before calling any outside APIs
+    let config: { provider: string; apiKey: string }
+    try {
+      config = await getUserAIConfig()
+    } catch (e: any) {
+      if (e.message === 'NO_API_KEY') {
+        return NextResponse.json({
+          error: 'NO_API_KEY',
+          message: 'Please add your Anthropic or Gemini API key in Settings to use this feature.'
+        }, { status: 402 })
+      }
+      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+    }
+
     const { skill, subtopics, difficulty, sources } = await req.json()
     console.log('[/api/problems] Request:', { skill, subtopics, difficulty, sources })
 
@@ -73,19 +87,6 @@ Use human-readable source names: "GitHub Issues", "Hacker News", "Stack Overflow
 Map the difficulty to title case: "Beginner", "Intermediate", or "Advanced".`
 
     console.log('[/api/problems] Calling AI API...')
-
-    let config: { provider: string; apiKey: string }
-    try {
-      config = await getUserAIConfig()
-    } catch (e: any) {
-      if (e.message === 'NO_API_KEY') {
-        return NextResponse.json({
-          error: 'NO_API_KEY',
-          message: 'Please add your Anthropic or Gemini API key in Settings to use this feature.'
-        }, { status: 402 })
-      }
-      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
-    }
 
     const raw = await callAI(config, prompt)
     console.log('[/api/problems] AI response received')

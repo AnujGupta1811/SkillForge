@@ -23,6 +23,25 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: 'project_id and feature_id required' }, { status: 400 })
   }
 
+  // The feature must belong to this project, and the project to the user's company
+  const admin = createAdminClient()
+  const [
+    { data: engineer },
+    { data: feature },
+    { data: project },
+  ] = await Promise.all([
+    admin.from('users').select('full_name, company_domain').eq('id', user.id).maybeSingle(),
+    admin.from('features').select('title, project_id').eq('id', feature_id).maybeSingle(),
+    admin.from('projects').select('name, created_by, company_domain').eq('id', project_id).maybeSingle(),
+  ])
+
+  if (!feature || !project || feature.project_id !== project_id) {
+    return NextResponse.json({ error: 'Feature not found in this project' }, { status: 404 })
+  }
+  if (!engineer?.company_domain || engineer.company_domain !== project.company_domain) {
+    return NextResponse.json({ error: 'You can only contribute to projects in your company' }, { status: 403 })
+  }
+
   // Check for existing pending request
   const { data: existing } = await supabase
     .from('contributions')
@@ -37,7 +56,7 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: 'Already requested' }, { status: 400 })
   }
 
-  const { data, error } = await supabase
+  const { data, error } = await admin
     .from('contributions')
     .insert({
       project_id,
@@ -56,18 +75,7 @@ export async function POST(req: NextRequest) {
   console.log('[contributions POST] Success:', data)
 
   // Notify the lead engineer about the new contribution request
-  const admin = createAdminClient()
-  const [
-    { data: engineer },
-    { data: feature },
-    { data: project },
-  ] = await Promise.all([
-    admin.from('users').select('full_name').eq('id', user.id).single(),
-    admin.from('features').select('title').eq('id', feature_id).single(),
-    admin.from('projects').select('name, created_by').eq('id', project_id).single(),
-  ])
-
-  if (project?.created_by && project.created_by !== user.id) {
+  if (project.created_by && project.created_by !== user.id) {
     const { data: lead } = await admin.from('users').select('email, full_name').eq('id', project.created_by).single()
     if (lead?.email) {
       await sendEmail({
@@ -96,9 +104,16 @@ export async function GET(req: NextRequest) {
 
   if (!project_id) return NextResponse.json({ error: 'project_id required' }, { status: 400 })
 
-  // Fetch ALL pending contributions for this project
-  // RLS will allow this if user is the project creator OR the contributor themselves
-  const { data, error } = await supabase
+  // The project lead sees every pending request; anyone else only sees their own
+  const { data: project } = await supabase
+    .from('projects')
+    .select('created_by')
+    .eq('id', project_id)
+    .maybeSingle()
+
+  if (!project) return NextResponse.json({ error: 'Project not found' }, { status: 404 })
+
+  let query = supabase
     .from('contributions')
     .select(`
       id,
@@ -122,6 +137,10 @@ export async function GET(req: NextRequest) {
     .eq('project_id', project_id)
     .eq('status', 'pending')
     .order('created_at', { ascending: false })
+
+  if (project.created_by !== user.id) query = query.eq('user_id', user.id)
+
+  const { data, error } = await query
 
   if (error) {
     console.error('[contributions GET] Error:', error)
