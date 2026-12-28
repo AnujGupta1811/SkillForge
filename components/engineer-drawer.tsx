@@ -13,7 +13,8 @@ import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
 import { Progress } from "@/components/ui/progress"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
-import { ErrorState, errorMessageFrom } from "@/components/error-state"
+import { ErrorState, InlineError, errorMessageFrom } from "@/components/error-state"
+import { downloadFile } from "@/lib/download"
 import {
     Lightbulb,
     FolderKanban,
@@ -55,6 +56,22 @@ export function EngineerDrawer({
     const [isLoading, setIsLoading] = useState(false)
     const [loadError, setLoadError] = useState<string | null>(null)
     const [attempt, setAttempt] = useState(0)
+    const [downloading, setDownloading] = useState(false)
+    const [downloadError, setDownloadError] = useState<string | null>(null)
+
+    // This engineer's contributions as CSV (the server checks the manager role and company)
+    const downloadContributions = async () => {
+        if (!engineerId) return
+        setDownloading(true)
+        setDownloadError(null)
+        try {
+            await downloadFile(`/api/manager/report?engineer=${engineerId}`, 'skillforge-contributions.csv')
+        } catch (e) {
+            setDownloadError(e instanceof Error ? e.message : "The file couldn't be downloaded.")
+        } finally {
+            setDownloading(false)
+        }
+    }
 
     useEffect(() => {
         if (!engineerId || !open) return
@@ -209,7 +226,11 @@ export function EngineerDrawer({
                             </div>
                         </div>
 
-                        <SheetFooter className="border-t border-border pt-4 pb-6 shrink-0 mt-auto">
+                        <SheetFooter className="border-t border-border pt-4 pb-6 shrink-0 mt-auto flex flex-col gap-2">
+                            {downloadError && <InlineError message={downloadError} onDismiss={() => setDownloadError(null)} />}
+                            <Button className="w-full" onClick={downloadContributions} disabled={downloading}>
+                                {downloading ? "Preparing…" : "Download contributions (CSV)"}
+                            </Button>
                             <Button
                                 variant="outline"
                                 className="w-full text-foreground"

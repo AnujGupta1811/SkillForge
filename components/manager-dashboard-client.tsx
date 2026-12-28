@@ -6,10 +6,12 @@ import { ManagerStatCards } from "@/components/manager-stat-cards"
 import { ManagerFilters } from "@/components/manager-filters"
 import { EngineerTable, type Engineer } from "@/components/engineer-table"
 import { EngineerDrawer } from "@/components/engineer-drawer"
-import { Download, Users, SearchX, AlertTriangle, CheckCircle2 } from "lucide-react"
+import { Download, Users, SearchX, AlertTriangle, CheckCircle2, Loader2, FileSpreadsheet } from "lucide-react"
 import { formatDistanceToNow } from "date-fns"
 import { EmptyState } from "@/components/empty-state"
-import { ErrorState, errorMessageFrom } from "@/components/error-state"
+import { ErrorState, InlineError, errorMessageFrom } from "@/components/error-state"
+import { downloadFile, saveTextFile } from "@/lib/download"
+import { tableToCsv } from "@/lib/contribution-report"
 import { Button } from "@/components/ui/button"
 
 interface TeamStats {
@@ -79,28 +81,37 @@ export function ManagerDashboardClient() {
         setIsDrawerOpen(true)
     }
 
-    const exportCsv = () => {
-        const csv = [
-            ['Name', 'Email', 'Role', 'Points', 'Features', 'Projects', 'Activity Score', 'Last Active'],
-            ...filteredEngineers.map(e => [
-                e.full_name,
+    // The summary table as shown (quoted cells, formula injection blocked)
+    const exportSummary = () => {
+        const csv = tableToCsv(
+            ['Name', 'Email', 'Role', 'Points', 'Features done', 'Projects', 'Activity score', 'Last active'],
+            filteredEngineers.map((e) => [
+                e.full_name || e.email,
                 e.email,
                 e.role,
                 e.points || 0,
                 e.features_completed || 0,
                 e.projects_created || 0,
                 e.activity_score || 0,
-                e.last_active || 'Never'
+                e.last_active || 'Never',
             ])
-        ].map(row => row.join(',')).join('\n')
+        )
+        saveTextFile('\uFEFF' + csv, `skillforge-team-summary-${new Date().toISOString().slice(0, 10)}.csv`)
+    }
 
-        const blob = new Blob([csv], { type: 'text/csv' })
-        const url = URL.createObjectURL(blob)
-        const a = document.createElement('a')
-        a.href = url
-        a.download = `skillforge-team-${new Date().toISOString().split('T')[0]}.csv`
-        a.click()
-        URL.revokeObjectURL(url)
+    // Each engineer's contributions, built on the server for this manager's company only
+    const [reportBusy, setReportBusy] = useState(false)
+    const [reportError, setReportError] = useState<string | null>(null)
+    const downloadReport = async () => {
+        setReportBusy(true)
+        setReportError(null)
+        try {
+            await downloadFile('/api/manager/report', 'skillforge-contributions.csv')
+        } catch (e) {
+            setReportError(e instanceof Error ? e.message : "The report couldn't be downloaded.")
+        } finally {
+            setReportBusy(false)
+        }
     }
 
     return (
@@ -120,16 +131,23 @@ export function ManagerDashboardClient() {
                                     Who is active, what they are finishing, and who may need a nudge.
                                 </p>
                             </div>
-                            <Button 
-                                onClick={exportCsv}
-                                variant="outline"
-                                className="flex items-center gap-2"
-                                disabled={isLoading || filteredEngineers.length === 0}
-                            >
-                                <Download className="h-4 w-4" />
-                                Export CSV
-                            </Button>
+                            <div className="flex flex-wrap gap-2">
+                                <Button onClick={downloadReport} disabled={reportBusy || isLoading || engineers.length === 0}>
+                                    {reportBusy ? <Loader2 className="h-4 w-4 motion-safe:animate-spin" aria-hidden="true" /> : <FileSpreadsheet className="h-4 w-4" aria-hidden="true" />}
+                                    {reportBusy ? "Preparing…" : "Download contributions"}
+                                </Button>
+                                <Button
+                                    onClick={exportSummary}
+                                    variant="outline"
+                                    disabled={isLoading || filteredEngineers.length === 0}
+                                >
+                                    <Download className="h-4 w-4" aria-hidden="true" />
+                                    Export summary
+                                </Button>
+                            </div>
                         </header>
+
+                        {reportError && <InlineError message={reportError} onDismiss={() => setReportError(null)} />}
 
                         {/* Stats Section */}
                         <ManagerStatCards stats={stats} isLoading={isLoading} />
