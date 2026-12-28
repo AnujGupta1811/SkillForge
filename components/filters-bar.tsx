@@ -31,13 +31,13 @@ export function FiltersBar({ filters, onChange, availableStacks }: FiltersBarPro
     return (
         <div className="flex flex-col gap-3 lg:flex-row lg:items-center">
             <div className="relative flex-1">
-                <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#64748b]" />
+                <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
                 <Input
                     type="search"
                     placeholder="Search projects…"
                     value={filters.search}
                     onChange={(e) => onChange({ ...filters, search: e.target.value })}
-                    className="h-10 border-[#e2e8f0] bg-white pl-9 text-[#0f172a] placeholder:text-[#94a3b8] focus-visible:ring-[#7c3aed]"
+                    className="h-10 border-border bg-card pl-9 text-foreground placeholder:text-muted-foreground focus-visible:ring-ring"
                 />
             </div>
 
@@ -52,7 +52,7 @@ export function FiltersBar({ filters, onChange, availableStacks }: FiltersBarPro
                     value={filters.sort}
                     onValueChange={(v) => onChange({ ...filters, sort: v as SortOption })}
                 >
-                    <SelectTrigger className="h-10 min-w-[160px] border-[#e2e8f0] bg-white text-sm text-[#0f172a] focus:ring-[#7c3aed]">
+                    <SelectTrigger className="h-10 min-w-[160px] border-border bg-card text-sm text-foreground focus:ring-ring">
                         <SelectValue placeholder="Sort by" />
                     </SelectTrigger>
                     <SelectContent>
@@ -81,7 +81,7 @@ function FilterSelect({
 }) {
     return (
         <Select value={value} onValueChange={onChange}>
-            <SelectTrigger className="h-10 min-w-[140px] border-[#e2e8f0] bg-white text-sm text-[#0f172a] focus:ring-[#7c3aed]">
+            <SelectTrigger className="h-10 min-w-[140px] border-border bg-card text-sm text-foreground focus:ring-ring">
                 <SelectValue placeholder={placeholder} />
             </SelectTrigger>
             <SelectContent>

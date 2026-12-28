@@ -136,7 +136,7 @@ function AuthContent() {
 
         {emailSent ? (
           <div className="flex flex-col items-center gap-4 py-4 text-center">
-            <div className="rounded-md bg-green-500/10 p-4 text-sm text-green-700 dark:text-green-400">
+            <div className="rounded-md bg-success/10 p-4 text-sm text-success dark:text-success">
               Check your inbox — we sent a confirmation link to <strong>{email}</strong>. Click it to activate your account.
             </div>
             <button
@@ -171,7 +171,7 @@ function AuthContent() {
                 <div className="flex flex-col gap-2">
                   <div className="flex items-center justify-between">
                     <Label htmlFor="signin-password">Password</Label>
-                    <Link href="#" className="text-xs font-medium text-accent hover:underline">
+                    <Link href="#" className="text-xs font-medium text-ember hover:underline">
                       Forgot password?
                     </Link>
                   </div>
@@ -188,7 +188,7 @@ function AuthContent() {
                 <Button
                   type="submit"
                   disabled={loading}
-                  className="w-full bg-accent text-accent-foreground hover:bg-accent/90"
+                  className="w-full bg-primary text-primary-foreground hover:bg-primary/90"
                 >
                   {loading ? "Signing in..." : "Sign in"}
                 </Button>
@@ -256,7 +256,7 @@ function AuthContent() {
                 <Button
                   type="submit"
                   disabled={loading}
-                  className="w-full bg-accent text-accent-foreground hover:bg-accent/90"
+                  className="w-full bg-primary text-primary-foreground hover:bg-primary/90"
                 >
                   {loading ? "Creating account..." : "Create account"}
                 </Button>

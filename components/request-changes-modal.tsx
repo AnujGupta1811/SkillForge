@@ -65,29 +65,29 @@ export function RequestChangesModal({ feature, open, onOpenChange, onConfirm }: 
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-lg">
         <DialogHeader>
-          <DialogTitle style={{ color: "#0f172a" }}>Request changes</DialogTitle>
-          <DialogDescription style={{ color: "#64748b" }}>
+          <DialogTitle style={{ color: "var(--foreground)" }}>Request changes</DialogTitle>
+          <DialogDescription style={{ color: "var(--muted-foreground)" }}>
             Explain what needs to be fixed. The engineer will receive your feedback by email.
           </DialogDescription>
         </DialogHeader>
 
         <form onSubmit={handleSubmit} className="flex flex-col gap-4">
-          <div className="rounded-lg border border-[#e2e8f0] bg-[#f8fafc] p-3">
-            <p className="text-sm font-medium text-[#0f172a]">{feature?.title}</p>
+          <div className="rounded-lg border border-border bg-muted/50 p-3">
+            <p className="text-sm font-medium text-foreground">{feature?.title}</p>
           </div>
 
           {feature?.review_notes && (
-            <div className="rounded-lg border border-[#e2e8f0] bg-white p-3">
-              <p className="mb-1 text-xs font-semibold uppercase tracking-wide text-[#94a3b8]">
+            <div className="rounded-lg border border-border bg-card p-3">
+              <p className="mb-1 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
                 Engineer's notes
               </p>
-              <p className="text-sm text-[#475569] whitespace-pre-wrap">{feature.review_notes}</p>
+              <p className="text-sm text-muted-foreground whitespace-pre-wrap">{feature.review_notes}</p>
             </div>
           )}
 
           <div className="flex flex-col gap-2">
-            <Label htmlFor="change-comments" style={{ color: "#0f172a" }}>
-              Feedback <span className="text-[#ef4444]">*</span>
+            <Label htmlFor="change-comments" style={{ color: "var(--foreground)" }}>
+              Feedback <span className="text-destructive">*</span>
             </Label>
             <Textarea
               id="change-comments"
@@ -95,17 +95,16 @@ export function RequestChangesModal({ feature, open, onOpenChange, onConfirm }: 
               value={comments}
               onChange={(e) => { setComments(e.target.value); setError("") }}
               placeholder="Describe what needs to be changed or improved…"
-              className={error ? "border-[#ef4444]" : ""}
+              className={error ? "border-destructive/30" : ""}
             />
-            {error && <p className="text-xs text-[#ef4444]">{error}</p>}
+            {error && <p className="text-xs text-destructive">{error}</p>}
           </div>
 
           <div className="mt-2 flex flex-col gap-2">
             <Button
               type="submit"
               disabled={submitting}
-              className="w-full text-white hover:opacity-90"
-              style={{ backgroundColor: "#f97316" }}
+              className="w-full bg-warning text-primary-foreground hover:bg-warning/90"
             >
               {submitting ? (
                 <>
@@ -120,7 +119,7 @@ export function RequestChangesModal({ feature, open, onOpenChange, onConfirm }: 
               type="button"
               variant="ghost"
               onClick={() => onOpenChange(false)}
-              style={{ color: "#64748b" }}
+              style={{ color: "var(--muted-foreground)" }}
             >
               Cancel
             </Button>

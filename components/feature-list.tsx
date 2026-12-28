@@ -20,12 +20,12 @@ interface FeatureListProps {
 }
 
 const typeStyles: Record<FeatureType, string> = {
-    Frontend: "bg-[#dbeafe] text-[#1d4ed8]",
-    Backend: "bg-[#ede9fe] text-[#6d28d9]",
-    API: "bg-[#dcfce7] text-[#15803d]",
-    Database: "bg-[#ffedd5] text-[#c2410c]",
-    DevOps: "bg-[#f1f5f9] text-[#475569]",
-    Testing: "bg-[#fef9c3] text-[#854d0e]",
+    Frontend: "bg-info-soft text-info",
+    Backend: "bg-ember-soft text-ember-strong",
+    API: "bg-success-soft text-success",
+    Database: "bg-warning-soft text-warning",
+    DevOps: "bg-muted text-muted-foreground",
+    Testing: "bg-warning-soft text-warning",
 }
 
 const FEATURE_TYPES: FeatureType[] = ["Frontend", "Backend", "API", "Database", "DevOps", "Testing"]
@@ -77,11 +77,11 @@ export function FeatureList({ features, onChange }: FeatureListProps) {
 
     return (
         <div className="space-y-2">
-            <ul className="divide-y divide-[#e2e8f0] rounded-lg border border-[#e2e8f0]">
+            <ul className="divide-y divide-border rounded-lg border border-border">
                 {features.map((feature) => {
                     const isEditing = editingId === feature.id
                     return (
-                        <li key={feature.id} className="group p-4 transition-colors hover:bg-[#f8fafc]">
+                        <li key={feature.id} className="group p-4 transition-colors hover:bg-muted/50">
                             {isEditing ? (
                                 <div className="space-y-3">
                                     <div className="flex flex-wrap items-center gap-2">
@@ -93,7 +93,7 @@ export function FeatureList({ features, onChange }: FeatureListProps) {
                                                 className={cn(
                                                     "inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium transition-all",
                                                     typeStyles[t],
-                                                    draftType === t ? "ring-2 ring-[#7c3aed] ring-offset-1" : "opacity-60 hover:opacity-100",
+                                                    draftType === t ? "ring-2 ring-ring ring-offset-1" : "opacity-60 hover:opacity-100",
                                                 )}
                                             >
                                                 {t}
@@ -104,20 +104,20 @@ export function FeatureList({ features, onChange }: FeatureListProps) {
                                         value={draftName}
                                         onChange={(e) => setDraftName(e.target.value)}
                                         placeholder="Feature name"
-                                        className="w-full rounded-md border border-[#e2e8f0] bg-white px-3 py-2 text-sm font-medium text-[#0f172a] outline-none ring-[#7c3aed]/20 placeholder:text-[#94a3b8] focus:border-[#7c3aed] focus:ring-2"
+                                        className="w-full rounded-md border border-border bg-card px-3 py-2 text-sm font-medium text-foreground outline-none ring-ring/20 placeholder:text-muted-foreground focus:border-ember focus:ring-2"
                                     />
                                     <textarea
                                         value={draftDescription}
                                         onChange={(e) => setDraftDescription(e.target.value)}
                                         placeholder="Description"
                                         rows={2}
-                                        className="w-full resize-none rounded-md border border-[#e2e8f0] bg-white px-3 py-2 text-sm leading-6 text-[#475569] outline-none ring-[#7c3aed]/20 placeholder:text-[#94a3b8] focus:border-[#7c3aed] focus:ring-2"
+                                        className="w-full resize-none rounded-md border border-border bg-card px-3 py-2 text-sm leading-6 text-muted-foreground outline-none ring-ring/20 placeholder:text-muted-foreground focus:border-ember focus:ring-2"
                                     />
                                     <div className="flex justify-end gap-2">
                                         <button
                                             type="button"
                                             onClick={cancelEdit}
-                                            className="inline-flex items-center gap-1 rounded-md border border-[#e2e8f0] bg-white px-3 py-1.5 text-xs font-medium text-[#475569] transition-colors hover:bg-[#f8fafc]"
+                                            className="inline-flex items-center gap-1 rounded-md border border-border bg-card px-3 py-1.5 text-xs font-medium text-muted-foreground transition-colors hover:bg-muted/50"
                                         >
                                             <X className="h-3 w-3" />
                                             Cancel
@@ -125,7 +125,7 @@ export function FeatureList({ features, onChange }: FeatureListProps) {
                                         <button
                                             type="button"
                                             onClick={saveEdit}
-                                            className="inline-flex items-center gap-1 rounded-md bg-[#7c3aed] px-3 py-1.5 text-xs font-medium text-white transition-colors hover:bg-[#6d28d9]"
+                                            className="inline-flex items-center gap-1 rounded-md bg-primary px-3 py-1.5 text-xs font-medium text-primary-foreground transition-colors hover:bg-primary/90"
                                         >
                                             <Check className="h-3 w-3" />
                                             Save
@@ -144,15 +144,15 @@ export function FeatureList({ features, onChange }: FeatureListProps) {
                                             >
                                                 {feature.type}
                                             </span>
-                                            <h4 className="text-sm font-semibold text-[#0f172a]">{feature.name}</h4>
+                                            <h4 className="text-sm font-semibold text-foreground">{feature.name}</h4>
                                         </div>
-                                        <p className="mt-1.5 text-sm leading-6 text-[#64748b] text-pretty">{feature.description}</p>
+                                        <p className="mt-1.5 text-sm leading-6 text-muted-foreground text-pretty">{feature.description}</p>
                                     </div>
                                     <div className="flex shrink-0 items-center gap-1 opacity-0 transition-opacity group-hover:opacity-100 group-focus-within:opacity-100">
                                         <button
                                             type="button"
                                             onClick={() => startEdit(feature)}
-                                            className="rounded-md p-1.5 text-[#64748b] transition-colors hover:bg-[#ede9fe] hover:text-[#7c3aed]"
+                                            className="rounded-md p-1.5 text-muted-foreground transition-colors hover:bg-ember-soft hover:text-ember"
                                             aria-label="Edit feature"
                                         >
                                             <Pencil className="h-3.5 w-3.5" />
@@ -160,7 +160,7 @@ export function FeatureList({ features, onChange }: FeatureListProps) {
                                         <button
                                             type="button"
                                             onClick={() => remove(feature.id)}
-                                            className="rounded-md p-1.5 text-[#64748b] transition-colors hover:bg-[#fee2e2] hover:text-[#b91c1c]"
+                                            className="rounded-md p-1.5 text-muted-foreground transition-colors hover:bg-destructive-soft hover:text-destructive"
                                             aria-label="Delete feature"
                                         >
                                             <Trash2 className="h-3.5 w-3.5" />
@@ -176,7 +176,7 @@ export function FeatureList({ features, onChange }: FeatureListProps) {
             <button
                 type="button"
                 onClick={addFeature}
-                className="inline-flex w-full items-center justify-center gap-1.5 rounded-lg border border-dashed border-[#cbd5e1] bg-white px-3 py-2 text-sm font-medium text-[#7c3aed] transition-colors hover:border-[#7c3aed] hover:bg-[#faf5ff]"
+                className="inline-flex w-full items-center justify-center gap-1.5 rounded-lg border border-dashed border-input bg-card px-3 py-2 text-sm font-medium text-ember transition-colors hover:border-ember hover:bg-ember-soft"
             >
                 <Plus className="h-4 w-4" />
                 Add feature

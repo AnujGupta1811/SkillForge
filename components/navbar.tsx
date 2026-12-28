@@ -41,7 +41,7 @@ export function Navbar() {
           <Button asChild variant="outline" size="sm" className="hidden sm:inline-flex bg-transparent">
             <Link href="/auth">Sign in</Link>
           </Button>
-          <Button asChild size="sm" className="bg-accent text-accent-foreground hover:bg-accent/90">
+          <Button asChild size="sm" className="bg-primary text-primary-foreground hover:bg-primary/90">
             <Link href="/auth?mode=signup">Get started</Link>
           </Button>
         </nav>

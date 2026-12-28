@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createClient, createAdminClient } from '@/lib/supabase/server'
 import { encryptSecret, decryptSecret } from '@/lib/encryption'
+import { AI_MODELS } from '@/lib/ai-models'
 
 // Shows only the last 4 characters of a saved key
 function keyPreview(stored: string | null | undefined): string | null {
@@ -60,7 +61,7 @@ export async function POST(req: NextRequest) {
 
     try {
       const testRes = await fetch(
-        'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent',
+        `https://generativelanguage.googleapis.com/v1beta/models/${AI_MODELS.gemini}:generateContent`,
         {
           method: 'POST',
           headers: {

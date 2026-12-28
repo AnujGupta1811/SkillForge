@@ -18,10 +18,10 @@ interface ActivityHeatmapProps {
 }
 
 function getColorClass(count: number): string {
-  if (count === 0) return "bg-gray-100"
-  if (count === 1) return "bg-violet-200"
-  if (count <= 3) return "bg-violet-400"
-  return "bg-violet-600"
+  if (count === 0) return "bg-muted"
+  if (count === 1) return "bg-chart-1"
+  if (count <= 3) return "bg-chart-3"
+  return "bg-chart-4"
 }
 
 function formatDate(dateStr: string): string {
@@ -46,7 +46,7 @@ export function ActivityHeatmap({ activity = [] }: ActivityHeatmapProps) {
 
   return (
     <div className="space-y-4">
-      <h3 className="text-lg font-semibold text-[#0f172a]">
+      <h3 className="text-lg font-semibold text-foreground">
         Activity — last 90 days
       </h3>
 
@@ -79,7 +79,7 @@ export function ActivityHeatmap({ activity = [] }: ActivityHeatmapProps) {
       </TooltipProvider>
 
       {/* Legend */}
-      <div className="flex items-center gap-2 text-xs text-[#64748b]">
+      <div className="flex items-center gap-2 text-xs text-muted-foreground">
         <span>Less</span>
         <div className="flex gap-[3px]">
           {[0, 1, 2, 3, 4].map((level) => (
@@ -92,7 +92,7 @@ export function ActivityHeatmap({ activity = [] }: ActivityHeatmapProps) {
         <span>More</span>
       </div>
 
-      <p className="text-sm text-[#64748b]">
+      <p className="text-sm text-muted-foreground">
         {activeDays} active day{activeDays !== 1 ? "s" : ""} in the last 90 days
       </p>
     </div>

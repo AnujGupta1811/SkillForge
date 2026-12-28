@@ -41,20 +41,20 @@ export function SourceSelector({ value, onChange }: SourceSelectorProps) {
             className={cn(
               "flex flex-col items-center gap-2 rounded-lg border p-4 transition-colors",
               isSelected
-                ? "border-violet-600 bg-violet-50"
-                : "border-slate-200 bg-white hover:bg-slate-50"
+                ? "border-ember bg-ember-soft"
+                : "border-border bg-card hover:bg-muted/50"
             )}
           >
             <Icon
               className={cn(
                 "h-6 w-6",
-                isSelected ? "text-violet-600" : "text-slate-400"
+                isSelected ? "text-ember" : "text-muted-foreground"
               )}
             />
             <span
               className={cn(
                 "text-sm font-medium",
-                isSelected ? "text-violet-700" : "text-slate-700"
+                isSelected ? "text-ember-strong" : "text-foreground"
               )}
             >
               {source.label}

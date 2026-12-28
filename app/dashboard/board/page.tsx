@@ -10,6 +10,7 @@ import { ProjectCard } from "@/components/project-card"
 import { ContributeModal } from "@/components/contribute-modal"
 import { FiltersBar, type BoardFilters, type SortOption } from "@/components/filters-bar"
 import { createClient } from "@/lib/supabase/client"
+import { ErrorState, errorMessageFrom } from "@/components/error-state"
 import type { ProjectListItem } from "@/lib/types"
 
 const DEFAULT_FILTERS: BoardFilters = {
@@ -20,35 +21,35 @@ const DEFAULT_FILTERS: BoardFilters = {
 
 function ProjectCardSkeleton() {
   return (
-    <div className="flex flex-col gap-4 rounded-xl border border-[#e2e8f0] bg-white p-5 animate-pulse">
+    <div className="flex flex-col gap-4 rounded-xl border border-border bg-card p-5 animate-pulse">
       <div className="flex items-start justify-between">
-        <div className="h-5 w-3/4 rounded bg-[#f1f5f9]" />
-        <div className="h-5 w-16 rounded-full bg-[#f1f5f9]" />
+        <div className="h-5 w-3/4 rounded bg-muted" />
+        <div className="h-5 w-16 rounded-full bg-muted" />
       </div>
       <div className="space-y-1.5">
-        <div className="h-3 w-full rounded bg-[#f1f5f9]" />
-        <div className="h-3 w-2/3 rounded bg-[#f1f5f9]" />
+        <div className="h-3 w-full rounded bg-muted" />
+        <div className="h-3 w-2/3 rounded bg-muted" />
       </div>
       <div className="flex gap-1.5">
-        <div className="h-5 w-14 rounded-full bg-[#f1f5f9]" />
-        <div className="h-5 w-16 rounded-full bg-[#f1f5f9]" />
-        <div className="h-5 w-12 rounded-full bg-[#f1f5f9]" />
+        <div className="h-5 w-14 rounded-full bg-muted" />
+        <div className="h-5 w-16 rounded-full bg-muted" />
+        <div className="h-5 w-12 rounded-full bg-muted" />
       </div>
       <div className="space-y-1.5">
-        <div className="h-3 w-full rounded bg-[#f1f5f9]" />
-        <div className="h-1.5 w-full rounded bg-[#f1f5f9]" />
+        <div className="h-3 w-full rounded bg-muted" />
+        <div className="h-1.5 w-full rounded bg-muted" />
       </div>
       <div className="flex items-center gap-2">
-        <div className="h-7 w-7 rounded-full bg-[#f1f5f9]" />
-        <div className="h-3 w-24 rounded bg-[#f1f5f9]" />
+        <div className="h-7 w-7 rounded-full bg-muted" />
+        <div className="h-3 w-24 rounded bg-muted" />
       </div>
-      <div className="border-t border-[#e2e8f0] pt-4">
+      <div className="border-t border-border pt-4">
         <div className="flex items-center justify-between">
           <div className="flex gap-1">
-            <div className="h-7 w-7 rounded-full bg-[#f1f5f9]" />
-            <div className="h-7 w-7 rounded-full bg-[#f1f5f9]" />
+            <div className="h-7 w-7 rounded-full bg-muted" />
+            <div className="h-7 w-7 rounded-full bg-muted" />
           </div>
-          <div className="h-8 w-24 rounded bg-[#f1f5f9]" />
+          <div className="h-8 w-24 rounded bg-muted" />
         </div>
       </div>
     </div>
@@ -59,6 +60,7 @@ export default function BoardPage() {
   const router = useRouter()
   const [projects, setProjects] = useState<ProjectListItem[]>([])
   const [loading, setLoading] = useState(true)
+  const [loadError, setLoadError] = useState<string | null>(null)
   const [filters, setFilters] = useState<BoardFilters>(DEFAULT_FILTERS)
   const [selected, setSelected] = useState<ProjectListItem | null>(null)
   const [modalOpen, setModalOpen] = useState(false)
@@ -66,6 +68,7 @@ export default function BoardPage() {
 
   const fetchProjects = useCallback(async () => {
     setLoading(true)
+    setLoadError(null)
     try {
       const supabase = createClient()
       const { data: { user } } = await supabase.auth.getUser()
@@ -75,9 +78,12 @@ export default function BoardPage() {
       if (res.ok) {
         const data = await res.json()
         setProjects(data)
+      } else {
+        setLoadError(await errorMessageFrom(res, "The project list couldn't be loaded."))
       }
     } catch (err) {
       console.error("Failed to fetch projects:", err)
+      setLoadError("The project list couldn't be loaded. Check your connection.")
     } finally {
       setLoading(false)
     }
@@ -134,7 +140,7 @@ export default function BoardPage() {
   }
 
   return (
-    <div className="flex min-h-screen bg-white">
+    <div className="flex min-h-screen bg-card pt-14 lg:pt-0">
       <Sidebar activeHref="/dashboard/board" />
 
       <main className="flex-1">
@@ -142,14 +148,14 @@ export default function BoardPage() {
           {/* Header */}
           <header className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
             <div>
-              <h1 className="text-2xl font-semibold tracking-tight text-[#0f172a]">Project board</h1>
-              <p className="mt-1 text-sm text-[#64748b]">
+              <h1 className="text-2xl font-semibold tracking-tight text-foreground">Project board</h1>
+              <p className="mt-1 text-sm text-muted-foreground">
                 Browse open projects and contribute to features that match your skills.
               </p>
             </div>
             <Button
               onClick={() => router.push("/dashboard/intake")}
-              className="bg-[#7c3aed] text-white hover:bg-[#6d28d9]"
+              className="bg-primary text-primary-foreground hover:bg-primary/90"
             >
               <Plus className="mr-1.5 h-4 w-4" />
               Start a project
@@ -164,7 +170,7 @@ export default function BoardPage() {
               availableStacks={availableStacks}
             />
             {!loading && (
-              <p className="mt-3 text-xs text-[#64748b]">
+              <p className="mt-3 text-xs text-muted-foreground">
                 Showing {filtered.length} project{filtered.length === 1 ? "" : "s"}
               </p>
             )}
@@ -177,18 +183,20 @@ export default function BoardPage() {
                 <ProjectCardSkeleton key={i} />
               ))}
             </div>
+          ) : loadError ? (
+            <ErrorState className="mt-16" title="Couldn't load projects" message={loadError} onRetry={fetchProjects} />
           ) : filtered.length === 0 ? (
             /* Empty state */
-            <div className="mt-16 flex flex-col items-center justify-center rounded-xl border border-dashed border-[#e2e8f0] bg-white px-6 py-16 text-center">
-              <div className="flex h-12 w-12 items-center justify-center rounded-full bg-[#f1f5f9]">
-                <SearchX className="h-6 w-6 text-[#64748b]" />
+            <div className="mt-16 flex flex-col items-center justify-center rounded-xl border border-dashed border-border bg-card px-6 py-16 text-center">
+              <div className="flex h-12 w-12 items-center justify-center rounded-full bg-muted">
+                <SearchX className="h-6 w-6 text-muted-foreground" />
               </div>
-              <h2 className="mt-4 text-base font-semibold text-[#0f172a]">
+              <h2 className="mt-4 text-base font-semibold text-foreground">
                 {projects.length === 0
                   ? "No projects yet"
                   : "No projects match your filters"}
               </h2>
-              <p className="mt-1 max-w-sm text-sm text-[#64748b]">
+              <p className="mt-1 max-w-sm text-sm text-muted-foreground">
                 {projects.length === 0
                   ? "Be the first to start a project for your team."
                   : "Try adjusting your filters or start a new project."}
@@ -196,7 +204,7 @@ export default function BoardPage() {
               {projects.length === 0 ? (
                 <Button
                   onClick={() => router.push("/dashboard/intake")}
-                  className="mt-5 bg-[#7c3aed] text-white hover:bg-[#6d28d9]"
+                  className="mt-5 bg-primary text-primary-foreground hover:bg-primary/90"
                 >
                   <Plus className="mr-1.5 h-4 w-4" />
                   Start a project
@@ -205,7 +213,7 @@ export default function BoardPage() {
                 <Button
                   variant="outline"
                   onClick={() => setFilters(DEFAULT_FILTERS)}
-                  className="mt-5 border-[#7c3aed] bg-white text-[#7c3aed] hover:bg-[#ede9fe] hover:text-[#7c3aed]"
+                  className="mt-5 border-ember bg-card text-ember hover:bg-ember-soft hover:text-ember"
                 >
                   Clear filters
                 </Button>

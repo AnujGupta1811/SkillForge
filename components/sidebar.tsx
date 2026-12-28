@@ -9,7 +9,7 @@ import {
   LayoutGrid,
   BarChart2,
   Menu,
-  Sparkles,
+  Hammer,
   Users,
   Settings,
 } from "lucide-react"
@@ -93,11 +93,11 @@ function SidebarContent({ activeHref }: SidebarProps) {
   }
 
   return (
-    <div className="flex h-full flex-col bg-white">
+    <div className="flex h-full flex-col bg-card">
       {/* Logo */}
       <div className="flex items-center gap-2 px-4 py-6">
-        <Sparkles className="h-6 w-6 text-violet-600" />
-        <span className="text-lg font-semibold text-slate-900">SkillForge</span>
+        <Hammer className="h-6 w-6 text-ember" />
+        <span className="text-lg font-semibold text-foreground">SkillForge</span>
       </div>
 
       {/* Navigation */}
@@ -115,14 +115,14 @@ function SidebarContent({ activeHref }: SidebarProps) {
                   className={cn(
                     "flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors",
                     isActive
-                      ? "bg-violet-100 text-violet-700"
-                      : "text-slate-700 hover:bg-slate-100"
+                      ? "bg-ember-soft text-ember-strong"
+                      : "text-foreground hover:bg-muted"
                   )}
                 >
                   <Icon
                     className={cn(
                       "h-5 w-5",
-                      isActive ? "text-violet-600" : "text-slate-500"
+                      isActive ? "text-ember" : "text-muted-foreground"
                     )}
                   />
                   {item.label}
@@ -134,18 +134,18 @@ function SidebarContent({ activeHref }: SidebarProps) {
       </nav>
 
       {/* User section */}
-      <div className="border-t border-slate-200 p-4">
+      <div className="border-t border-border p-4">
         <div className="flex items-center gap-3">
-          <div className="flex h-9 w-9 items-center justify-center rounded-full bg-violet-600 text-sm font-medium text-white">
+          <div className="flex h-9 w-9 items-center justify-center rounded-full bg-primary text-sm font-medium text-primary-foreground">
             {initials || "AK"}
           </div>
           <div className="flex flex-col">
-            <span className="text-sm font-medium text-slate-900">
+            <span className="text-sm font-medium text-foreground">
               {userName || "..."}
             </span>
             <button 
               onClick={handleSignOut}
-              className="text-left text-xs text-slate-500 hover:text-slate-700"
+              className="text-left text-xs text-muted-foreground hover:text-foreground"
             >
               Sign out
             </button>
@@ -160,12 +160,12 @@ export function Sidebar({ activeHref }: SidebarProps) {
   return (
     <>
       {/* Desktop sidebar */}
-      <aside className="hidden sticky top-0 h-screen w-64 flex-shrink-0 border-r border-slate-200 bg-white lg:block">
+      <aside className="hidden sticky top-0 h-screen w-64 flex-shrink-0 border-r border-border bg-card lg:block">
         <SidebarContent activeHref={activeHref} />
       </aside>
 
       {/* Mobile sidebar */}
-      <div className="fixed left-0 top-0 z-40 flex h-14 w-full items-center border-b border-slate-200 bg-white px-4 lg:hidden">
+      <div className="fixed left-0 top-0 z-40 flex h-14 w-full items-center border-b border-border bg-card px-4 lg:hidden">
         <Sheet>
           <SheetTrigger asChild>
             <Button variant="ghost" size="icon" className="mr-2">
@@ -179,8 +179,8 @@ export function Sidebar({ activeHref }: SidebarProps) {
           </SheetContent>
         </Sheet>
         <div className="flex items-center gap-2">
-          <Sparkles className="h-5 w-5 text-violet-600" />
-          <span className="font-semibold text-slate-900">SkillForge</span>
+          <Hammer className="h-5 w-5 text-ember" />
+          <span className="font-semibold text-foreground">SkillForge</span>
         </div>
       </div>
     </>

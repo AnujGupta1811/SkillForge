@@ -14,6 +14,7 @@ import {
 } from "@/components/ui/dialog"
 import { cn } from "@/lib/utils"
 import type { ProjectListItem, Feature } from "@/lib/types"
+import { InlineError, errorMessageFrom } from "@/components/error-state"
 
 interface ContributeModalProps {
   project: ProjectListItem | null
@@ -27,6 +28,7 @@ export function ContributeModal({ project, open, onOpenChange }: ContributeModal
   const [selected, setSelected] = useState<Set<string>>(new Set())
   const [submitting, setSubmitting] = useState(false)
   const [submitted, setSubmitted] = useState(false)
+  const [error, setError] = useState<string | null>(null)
 
   // Fetch features when modal opens
   useEffect(() => {
@@ -34,11 +36,13 @@ export function ContributeModal({ project, open, onOpenChange }: ContributeModal
       setSelected(new Set())
       setSubmitted(false)
       setFeatures([])
+      setError(null)
       return
     }
 
     async function fetchFeatures() {
       setLoading(true)
+      setError(null)
       try {
         const res = await fetch(`/api/projects/${project!.id}`)
         if (res.ok) {
@@ -47,9 +51,12 @@ export function ContributeModal({ project, open, onOpenChange }: ContributeModal
           setFeatures(
             (data.features || []).filter((f: Feature) => f.status === "todo")
           )
+        } else {
+          setError(await errorMessageFrom(res, "This project's features couldn't be loaded."))
         }
       } catch (err) {
         console.error("Failed to fetch features:", err)
+        setError("This project's features couldn't be loaded. Check your connection.")
       } finally {
         setLoading(false)
       }
@@ -84,9 +91,12 @@ export function ContributeModal({ project, open, onOpenChange }: ContributeModal
       })
       if (res.ok) {
         setSubmitted(true)
+      } else {
+        setError(await errorMessageFrom(res, "Your request couldn't be sent."))
       }
     } catch (err) {
       console.error("Failed to submit contribution:", err)
+      setError("Your request couldn't be sent. Check your connection.")
     } finally {
       setSubmitting(false)
     }
@@ -96,10 +106,10 @@ export function ContributeModal({ project, open, onOpenChange }: ContributeModal
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-lg border-[#e2e8f0] bg-white">
+      <DialogContent className="max-w-lg border-border bg-card">
         <DialogHeader>
-          <DialogTitle className="text-[#0f172a] text-pretty">{project.name}</DialogTitle>
-          <DialogDescription className="text-[#64748b]">
+          <DialogTitle className="text-foreground text-pretty">{project.name}</DialogTitle>
+          <DialogDescription className="text-muted-foreground">
             {submitted
               ? "Your contribution request has been sent!"
               : "Select features you want to contribute to."}
@@ -108,16 +118,16 @@ export function ContributeModal({ project, open, onOpenChange }: ContributeModal
 
         {submitted ? (
           <div className="flex flex-col items-center gap-3 py-6">
-            <div className="flex h-12 w-12 items-center justify-center rounded-full bg-[#dcfce7]">
-              <CheckCircle2 className="h-6 w-6 text-[#15803d]" />
+            <div className="flex h-12 w-12 items-center justify-center rounded-full bg-success-soft">
+              <CheckCircle2 className="h-6 w-6 text-success" />
             </div>
-            <p className="text-sm font-medium text-[#0f172a]">Request sent successfully</p>
-            <p className="text-center text-xs text-[#64748b]">
+            <p className="text-sm font-medium text-foreground">Request sent successfully</p>
+            <p className="text-center text-xs text-muted-foreground">
               The project lead will review your request. You&apos;ll be notified once it&apos;s approved.
             </p>
             <Button
               onClick={() => onOpenChange(false)}
-              className="mt-2 bg-[#7c3aed] text-white hover:bg-[#6d28d9]"
+              className="mt-2 bg-primary text-primary-foreground hover:bg-primary/90"
             >
               Done
             </Button>
@@ -127,13 +137,13 @@ export function ContributeModal({ project, open, onOpenChange }: ContributeModal
             {[1, 2, 3].map((i) => (
               <div
                 key={i}
-                className="h-14 animate-pulse rounded-lg bg-[#f1f5f9]"
+                className="h-14 animate-pulse rounded-lg bg-muted"
               />
             ))}
           </div>
         ) : features.length === 0 ? (
           <div className="py-8 text-center">
-            <p className="text-sm text-[#64748b]">No features available to contribute to.</p>
+            <p className="text-sm text-muted-foreground">No features available to contribute to.</p>
           </div>
         ) : (
           <ul className="flex max-h-[320px] flex-col gap-2 overflow-y-auto py-2">
@@ -154,30 +164,30 @@ export function ContributeModal({ project, open, onOpenChange }: ContributeModal
                   className={cn(
                     "flex cursor-pointer items-center gap-3 rounded-lg border p-3 transition-colors",
                     isSelected
-                      ? "border-[#7c3aed] bg-[#ede9fe]/50"
-                      : "border-[#e2e8f0] bg-white hover:bg-[#f8fafc]"
+                      ? "border-ember bg-ember-soft/50"
+                      : "border-border bg-card hover:bg-muted/50"
                   )}
                 >
                   <div
                     className={cn(
                       "flex h-5 w-5 shrink-0 items-center justify-center rounded border-2 transition-colors",
                       isSelected
-                        ? "border-[#7c3aed] bg-[#7c3aed]"
-                        : "border-[#d1d5db] bg-white"
+                        ? "border-ember bg-ember"
+                        : "border-input bg-card"
                     )}
                   >
                     {isSelected && (
-                      <svg viewBox="0 0 12 12" className="h-3 w-3 text-white" fill="none">
+                      <svg viewBox="0 0 12 12" className="h-3 w-3 text-ember-foreground" fill="none">
                         <path d="M2.5 6L5 8.5L9.5 3.5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
                       </svg>
                     )}
                   </div>
                   <div className="flex min-w-0 flex-col gap-0.5">
-                    <span className="truncate text-sm font-medium text-[#0f172a]">
+                    <span className="truncate text-sm font-medium text-foreground">
                       {feature.title}
                     </span>
                     {feature.description && (
-                      <span className="line-clamp-1 text-xs text-[#64748b]">
+                      <span className="line-clamp-1 text-xs text-muted-foreground">
                         {feature.description}
                       </span>
                     )}
@@ -188,19 +198,21 @@ export function ContributeModal({ project, open, onOpenChange }: ContributeModal
           </ul>
         )}
 
+        {error && !submitted && <InlineError message={error} />}
+
         {!submitted && !loading && features.length > 0 && (
           <DialogFooter className="gap-2 sm:gap-0">
             <Button
               variant="outline"
               onClick={() => onOpenChange(false)}
-              className="border-[#e2e8f0] bg-white text-[#475569] hover:bg-[#f8fafc]"
+              className="border-border bg-card text-muted-foreground hover:bg-muted/50"
             >
               Cancel
             </Button>
             <Button
               onClick={handleSubmit}
               disabled={selected.size === 0 || submitting}
-              className="bg-[#7c3aed] text-white hover:bg-[#6d28d9] disabled:opacity-50"
+              className="bg-primary text-primary-foreground hover:bg-primary/90 disabled:opacity-50"
             >
               {submitting ? (
                 <>

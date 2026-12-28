@@ -47,7 +47,7 @@ function ContributorAvatar({ name, avatarUrl }: { name: string; avatarUrl?: stri
   return (
     <div
       className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-xs font-semibold"
-      style={{ backgroundColor: "#ede9fe", color: "#7c3aed" }}
+      style={{ backgroundColor: "var(--ember-soft)", color: "var(--ember-strong)" }}
       aria-hidden="true"
     >
       {getInitials(name)}
@@ -89,50 +89,49 @@ export function ContributionRequestsPanel({
 
   return (
     <div
-      className="rounded-xl border bg-white shadow-sm"
-      style={{ borderColor: "#e2e8f0" }}
+      className="rounded-xl border bg-card shadow-sm"
+      style={{ borderColor: "var(--border)" }}
     >
       {/* Header */}
       <button
         type="button"
         onClick={() => setCollapsed(!collapsed)}
-        className="flex w-full items-center justify-between rounded-xl px-5 py-4 text-left transition-colors hover:bg-[#f8fafc]"
+        className="flex w-full items-center justify-between rounded-xl px-5 py-4 text-left transition-colors hover:bg-muted/50"
       >
         <div className="flex items-center gap-3">
           <h2
             className="text-sm font-semibold"
-            style={{ color: "#0f172a" }}
+            style={{ color: "var(--foreground)" }}
           >
             Contribution Requests
           </h2>
           {pendingRequests.length > 0 && (
             <span
-              className="inline-flex h-5 min-w-5 items-center justify-center rounded-full px-1.5 text-xs font-bold text-white"
-              style={{ backgroundColor: "#7c3aed" }}
+              className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-ember px-1.5 text-xs font-bold text-ember-foreground"
             >
               {pendingRequests.length}
             </span>
           )}
         </div>
         {collapsed ? (
-          <ChevronDown className="h-4 w-4 text-[#64748b]" />
+          <ChevronDown className="h-4 w-4 text-muted-foreground" />
         ) : (
-          <ChevronUp className="h-4 w-4 text-[#64748b]" />
+          <ChevronUp className="h-4 w-4 text-muted-foreground" />
         )}
       </button>
 
       {/* Body */}
       {!collapsed && (
-        <div className="border-t px-5 pb-4 pt-3" style={{ borderColor: "#e2e8f0" }}>
+        <div className="border-t px-5 pb-4 pt-3" style={{ borderColor: "var(--border)" }}>
           {pendingRequests.length === 0 ? (
             <div className="flex flex-col items-center gap-2 py-6">
               <div
                 className="flex h-10 w-10 items-center justify-center rounded-full"
-                style={{ backgroundColor: "#f1f5f9" }}
+                style={{ backgroundColor: "var(--muted)" }}
               >
-                <Inbox className="h-5 w-5 text-[#94a3b8]" />
+                <Inbox className="h-5 w-5 text-muted-foreground" />
               </div>
-              <p className="text-sm text-[#94a3b8]">No pending requests</p>
+              <p className="text-sm text-muted-foreground">No pending requests</p>
             </div>
           ) : (
             <ul className="flex flex-col gap-3">
@@ -141,8 +140,8 @@ export function ContributionRequestsPanel({
                 return (
                   <li
                     key={request.id}
-                    className="flex items-center gap-3 rounded-lg border bg-white p-3 transition-all"
-                    style={{ borderColor: "#e2e8f0" }}
+                    className="flex items-center gap-3 rounded-lg border bg-card p-3 transition-all"
+                    style={{ borderColor: "var(--border)" }}
                   >
                     {/* Contributor info */}
                     <ContributorAvatar
@@ -153,16 +152,16 @@ export function ContributionRequestsPanel({
                     <div className="flex min-w-0 flex-1 flex-col gap-0.5">
                       <span
                         className="truncate text-sm font-medium"
-                        style={{ color: "#0f172a" }}
+                        style={{ color: "var(--foreground)" }}
                       >
                         {request.user?.full_name || "Unknown User"}
                       </span>
                       <span
                         className="truncate text-xs"
-                        style={{ color: "#64748b" }}
+                        style={{ color: "var(--muted-foreground)" }}
                       >
                         wants to work on{" "}
-                        <span className="font-medium text-[#7c3aed]">
+                        <span className="font-medium text-ember">
                           {request.feature?.title || "Unknown Feature"}
                         </span>
                       </span>
@@ -174,8 +173,7 @@ export function ContributionRequestsPanel({
                         size="sm"
                         onClick={() => handleAction(request, "approve")}
                         disabled={isLoading}
-                        className="h-8 px-3 text-white hover:opacity-90"
-                        style={{ backgroundColor: "#22c55e" }}
+                        className="h-8 px-3 bg-success text-primary-foreground hover:bg-success/90"
                       >
                         {isLoading && loadingAction === "approve" ? (
                           <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -191,7 +189,7 @@ export function ContributionRequestsPanel({
                         variant="outline"
                         onClick={() => handleAction(request, "decline")}
                         disabled={isLoading}
-                        className="h-8 px-3 border-[#fca5a5] text-[#ef4444] hover:bg-[#fef2f2] hover:text-[#ef4444]"
+                        className="h-8 px-3 border-destructive/30 text-destructive hover:bg-destructive-soft hover:text-destructive"
                       >
                         {isLoading && loadingAction === "decline" ? (
                           <Loader2 className="h-3.5 w-3.5 animate-spin" />

@@ -4,6 +4,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react"
 import { use } from "react"
 import Link from "next/link"
+import { InlineError, errorMessageFrom } from "@/components/error-state"
 import { ChevronRight, CheckCircle, Loader2 } from "lucide-react"
 import { Sidebar } from "@/components/sidebar"
 import { Badge } from "@/components/ui/badge"
@@ -17,9 +18,9 @@ import { createClient } from "@/lib/supabase/client"
 import type { Feature, ProjectDetail } from "@/lib/types"
 
 const statusBadgeStyles: Record<string, { bg: string; color: string }> = {
-  active: { bg: "#dcfce7", color: "#15803d" },
-  completed: { bg: "#dbeafe", color: "#1d4ed8" },
-  archived: { bg: "#f1f5f9", color: "#475569" },
+  active: { bg: "var(--success-soft)", color: "var(--success)" },
+  completed: { bg: "var(--info-soft)", color: "var(--info)" },
+  archived: { bg: "var(--muted)", color: "var(--muted-foreground)" },
 }
 
 function getInitials(name: string): string {
@@ -59,7 +60,7 @@ function Avatar({
   return (
     <div
       className={`flex ${dim} shrink-0 items-center justify-center rounded-full ${text} font-semibold`}
-      style={{ backgroundColor: "#ede9fe", color: "#7c3aed" }}
+      style={{ backgroundColor: "var(--ember-soft)", color: "var(--ember-strong)" }}
       aria-hidden="true"
     >
       {getInitials(name)}
@@ -73,31 +74,31 @@ function WorkspaceSkeleton() {
     <div className="mx-auto flex max-w-7xl flex-col gap-8 px-6 py-8 lg:px-10 animate-pulse">
       {/* Header skeleton */}
       <div className="flex flex-col gap-4">
-        <div className="h-4 w-48 rounded bg-[#f1f5f9]" />
-        <div className="h-8 w-96 rounded bg-[#f1f5f9]" />
-        <div className="h-4 w-full max-w-xl rounded bg-[#f1f5f9]" />
+        <div className="h-4 w-48 rounded bg-muted" />
+        <div className="h-8 w-96 rounded bg-muted" />
+        <div className="h-4 w-full max-w-xl rounded bg-muted" />
       </div>
       {/* Detail cards skeleton */}
       <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
         {[1, 2, 3].map((i) => (
           <div
             key={i}
-            className="flex flex-col gap-4 rounded-xl border border-[#e2e8f0] bg-white p-5"
+            className="flex flex-col gap-4 rounded-xl border border-border bg-card p-5"
           >
-            <div className="h-3 w-20 rounded bg-[#f1f5f9]" />
-            <div className="h-6 w-32 rounded bg-[#f1f5f9]" />
-            <div className="h-4 w-full rounded bg-[#f1f5f9]" />
+            <div className="h-3 w-20 rounded bg-muted" />
+            <div className="h-6 w-32 rounded bg-muted" />
+            <div className="h-4 w-full rounded bg-muted" />
           </div>
         ))}
       </div>
       {/* Kanban skeleton */}
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-4">
         {[1, 2, 3, 4].map((i) => (
-          <div key={i} className="rounded-xl bg-[#f8fafc] p-4">
-            <div className="mb-4 h-4 w-20 rounded bg-[#e2e8f0]" />
+          <div key={i} className="rounded-xl bg-muted/50 p-4">
+            <div className="mb-4 h-4 w-20 rounded bg-muted" />
             <div className="space-y-3">
-              <div className="h-28 rounded-xl bg-white border border-[#e2e8f0]" />
-              <div className="h-28 rounded-xl bg-white border border-[#e2e8f0]" />
+              <div className="h-28 rounded-xl bg-card border border-border" />
+              <div className="h-28 rounded-xl bg-card border border-border" />
             </div>
           </div>
         ))}
@@ -116,6 +117,8 @@ export default function WorkspacePage({
   const [project, setProject] = useState<ProjectDetail | null>(null)
   const [features, setFeatures] = useState<Feature[]>([])
   const [loading, setLoading] = useState(true)
+  // Message from the server when an action (start, request, approve, decline) is refused
+  const [actionError, setActionError] = useState<string | null>(null)
   const [currentUserId, setCurrentUserId] = useState<string>("")
 
   const [submitFeature, setSubmitFeature] = useState<Feature | null>(null)
@@ -253,9 +256,11 @@ export default function WorkspacePage({
           assigned_to: feature.assigned_to,
           assigned_user: feature.assigned_user,
         })
+        setActionError(await errorMessageFrom(res, "The feature couldn't be started."))
       }
     } catch (err) {
       console.error("Failed to start feature:", err)
+      setActionError("The feature couldn't be started. Check your connection.")
       updateFeatureLocally(feature.id, {
         status: feature.status,
         assigned_to: feature.assigned_to,
@@ -288,9 +293,12 @@ export default function WorkspacePage({
           const contribData = await contribRes.json()
           setContributionRequests(contribData.contributions || [])
         }
+      } else {
+        setActionError(await errorMessageFrom(res, "Your request couldn't be sent."))
       }
     } catch (err) {
       console.error("Failed to request contribution:", err)
+      setActionError("Your request couldn't be sent. Check your connection.")
     }
   }
 
@@ -310,10 +318,14 @@ export default function WorkspacePage({
         body: JSON.stringify({ status: "done" }),
       })
       // The server can refuse (e.g. already approved by another click): put the card back
-      if (!res.ok) updateFeatureLocally(feature.id, { status: feature.status })
+      if (!res.ok) {
+        updateFeatureLocally(feature.id, { status: feature.status })
+        setActionError(await errorMessageFrom(res, "The feature couldn't be approved."))
+      }
     } catch (err) {
       console.error("Failed to approve:", err)
       updateFeatureLocally(feature.id, { status: feature.status })
+      setActionError("The feature couldn't be approved. Check your connection.")
     }
   }
 
@@ -366,9 +378,12 @@ export default function WorkspacePage({
             },
           })
         }
+      } else {
+        setActionError(await errorMessageFrom(res, "The request couldn't be approved."))
       }
     } catch (err) {
       console.error("Failed to approve contribution:", err)
+      setActionError("The request couldn't be approved. Check your connection.")
     }
   }
 
@@ -385,15 +400,18 @@ export default function WorkspacePage({
         setContributionRequests((prev) =>
           prev.filter((r) => r.id !== request.id)
         )
+      } else {
+        setActionError(await errorMessageFrom(res, "The request couldn't be declined."))
       }
     } catch (err) {
       console.error("Failed to decline contribution:", err)
+      setActionError("The request couldn't be declined. Check your connection.")
     }
   }
 
   if (loading) {
     return (
-      <div className="flex min-h-screen bg-white">
+      <div className="flex min-h-screen bg-card pt-14 lg:pt-0">
         <Sidebar />
         <main className="flex-1 overflow-x-hidden">
           <WorkspaceSkeleton />
@@ -404,18 +422,18 @@ export default function WorkspacePage({
 
   if (!project) {
     return (
-      <div className="flex min-h-screen bg-white">
+      <div className="flex min-h-screen bg-card pt-14 lg:pt-0">
         <Sidebar />
         <main className="flex-1 overflow-x-hidden">
           <div className="mx-auto flex max-w-7xl flex-col items-center justify-center gap-4 px-6 py-20">
-            <h1 className="text-xl font-semibold text-[#0f172a]">
+            <h1 className="text-xl font-semibold text-foreground">
               Project not found
             </h1>
-            <p className="text-sm text-[#64748b]">
+            <p className="text-sm text-muted-foreground">
               This project may have been removed or you don&apos;t have access.
             </p>
             <Link href="/dashboard/board">
-              <Button className="bg-[#7c3aed] text-white hover:bg-[#6d28d9]">
+              <Button className="bg-primary text-primary-foreground hover:bg-primary/90">
                 Back to board
               </Button>
             </Link>
@@ -429,22 +447,24 @@ export default function WorkspacePage({
   const openFeatures = counts.todo
 
   return (
-    <div className="flex min-h-screen bg-white">
+    <div className="flex min-h-screen bg-card pt-14 lg:pt-0">
       <Sidebar />
 
       <main className="flex-1 overflow-x-hidden">
         <div className="mx-auto flex max-w-7xl flex-col gap-8 px-6 py-8 lg:px-10">
+          {actionError && <InlineError message={actionError} onDismiss={() => setActionError(null)} />}
+
           {/* Section 1 — Project header */}
           <header className="flex flex-col gap-4">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <nav
                 className="flex items-center gap-1 text-sm"
-                style={{ color: "#64748b" }}
+                style={{ color: "var(--muted-foreground)" }}
                 aria-label="Breadcrumb"
               >
                 <Link
                   href="/dashboard/board"
-                  className="hover:text-[#0f172a]"
+                  className="hover:text-foreground"
                 >
                   Project board
                 </Link>
@@ -452,13 +472,13 @@ export default function WorkspacePage({
                   className="h-4 w-4"
                   aria-hidden="true"
                 />
-                <span style={{ color: "#0f172a" }}>{project.name}</span>
+                <span style={{ color: "var(--foreground)" }}>{project.name}</span>
               </nav>
 
               {isLeadEngineer && (
                 <Button
                   variant="outline"
-                  className="border-[#7c3aed] text-[#7c3aed] hover:bg-[#ede9fe] hover:text-[#7c3aed]"
+                  className="border-ember text-ember hover:bg-ember-soft hover:text-ember"
                 >
                   <CheckCircle
                     className="mr-2 h-4 w-4"
@@ -473,7 +493,7 @@ export default function WorkspacePage({
               <div className="flex flex-wrap items-center gap-3">
                 <h1
                   className="text-2xl font-bold text-pretty md:text-3xl"
-                  style={{ color: "#0f172a" }}
+                  style={{ color: "var(--foreground)" }}
                 >
                   {project.name}
                 </h1>
@@ -489,7 +509,7 @@ export default function WorkspacePage({
               </div>
               <p
                 className="max-w-3xl text-sm leading-relaxed"
-                style={{ color: "#64748b" }}
+                style={{ color: "var(--muted-foreground)" }}
               >
                 {project.pitch}
               </p>
@@ -503,12 +523,12 @@ export default function WorkspacePage({
           >
             {/* Tech stack */}
             <div
-              className="flex flex-col gap-4 rounded-xl border bg-white p-5"
-              style={{ borderColor: "#e2e8f0" }}
+              className="flex flex-col gap-4 rounded-xl border bg-card p-5"
+              style={{ borderColor: "var(--border)" }}
             >
               <h2
                 className="text-xs font-semibold uppercase tracking-wide"
-                style={{ color: "#64748b" }}
+                style={{ color: "var(--muted-foreground)" }}
               >
                 Tech stack
               </h2>
@@ -518,8 +538,8 @@ export default function WorkspacePage({
                     key={tech}
                     className="rounded-full px-3 py-1 text-xs font-medium"
                     style={{
-                      backgroundColor: "#ede9fe",
-                      color: "#6d28d9",
+                      backgroundColor: "var(--ember-soft)",
+                      color: "var(--ember-strong)",
                     }}
                   >
                     {tech}
@@ -530,12 +550,12 @@ export default function WorkspacePage({
 
             {/* Team */}
             <div
-              className="flex flex-col gap-4 rounded-xl border bg-white p-5"
-              style={{ borderColor: "#e2e8f0" }}
+              className="flex flex-col gap-4 rounded-xl border bg-card p-5"
+              style={{ borderColor: "var(--border)" }}
             >
               <h2
                 className="text-xs font-semibold uppercase tracking-wide"
-                style={{ color: "#64748b" }}
+                style={{ color: "var(--muted-foreground)" }}
               >
                 Team
               </h2>
@@ -544,12 +564,12 @@ export default function WorkspacePage({
                 {project.team?.map((member: any) => (
                   <div key={member.id} className="flex items-center gap-2">
                     <Avatar avatarUrl={member.avatar_url} name={member.full_name} size="sm" />
-                    <span className="text-sm text-[#0f172a]">{member.full_name}</span>
+                    <span className="text-sm text-foreground">{member.full_name}</span>
                     {member.id === currentUserId && (
-                      <span className="text-xs text-[#64748b]">(you)</span>
+                      <span className="text-xs text-muted-foreground">(you)</span>
                     )}
                     {member.role === 'lead' && (
-                      <span className="text-xs bg-[#7c3aed] text-white px-2 py-0.5 rounded-full">
+                      <span className="text-xs bg-primary text-primary-foreground px-2 py-0.5 rounded-full">
                         LEAD
                       </span>
                     )}
@@ -560,7 +580,7 @@ export default function WorkspacePage({
               {openFeatures > 0 && (
                 <p
                   className="text-xs font-medium"
-                  style={{ color: "#15803d" }}
+                  style={{ color: "var(--success)" }}
                 >
                   Open to contributors — {openFeatures} feature
                   {openFeatures === 1 ? "" : "s"} available
@@ -570,12 +590,12 @@ export default function WorkspacePage({
 
             {/* Progress */}
             <div
-              className="flex flex-col gap-4 rounded-xl border bg-white p-5"
-              style={{ borderColor: "#e2e8f0" }}
+              className="flex flex-col gap-4 rounded-xl border bg-card p-5"
+              style={{ borderColor: "var(--border)" }}
             >
               <h2
                 className="text-xs font-semibold uppercase tracking-wide"
-                style={{ color: "#64748b" }}
+                style={{ color: "var(--muted-foreground)" }}
               >
                 Progress
               </h2>
@@ -583,29 +603,29 @@ export default function WorkspacePage({
               <div className="flex items-baseline gap-2">
                 <span
                   className="text-3xl font-bold"
-                  style={{ color: "#0f172a" }}
+                  style={{ color: "var(--foreground)" }}
                 >
                   {counts.done} / {counts.total}
                 </span>
-                <span className="text-xs" style={{ color: "#64748b" }}>
+                <span className="text-xs" style={{ color: "var(--muted-foreground)" }}>
                   features done
                 </span>
               </div>
 
               <Progress
                 value={progressPct}
-                className="h-2 bg-[#f1f5f9] [&>div]:bg-[#7c3aed]"
+                className="h-2 bg-muted [&>div]:bg-ember"
                 aria-label={`${progressPct}% complete`}
               />
 
               <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs">
-                <span style={{ color: "#1d4ed8" }}>
+                <span style={{ color: "var(--info)" }}>
                   {counts.inProgress} in progress
                 </span>
-                <span style={{ color: "#b45309" }}>
+                <span style={{ color: "var(--warning)" }}>
                   {counts.inReview} in review
                 </span>
-                <span style={{ color: "#475569" }}>
+                <span style={{ color: "var(--muted-foreground)" }}>
                   {counts.todo} to do
                 </span>
               </div>

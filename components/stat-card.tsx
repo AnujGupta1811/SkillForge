@@ -13,17 +13,17 @@ export function StatCard({
   value,
   label,
   icon: Icon,
-  iconColor = "text-[#7c3aed]",
-  valueColor = "text-[#0f172a]",
+  iconColor = "text-ember",
+  valueColor = "text-foreground",
 }: StatCardProps) {
   return (
-    <div className="rounded-xl bg-[#f8fafc] p-5">
+    <div className="rounded-xl bg-muted/50 p-5">
       <div className="flex items-start justify-between">
         <div>
           <p className={`text-3xl font-bold ${valueColor}`}>{value}</p>
-          <p className="mt-1 text-sm text-[#64748b]">{label}</p>
+          <p className="mt-1 text-sm text-muted-foreground">{label}</p>
         </div>
-        <div className={`rounded-lg bg-white p-2 ${iconColor}`}>
+        <div className={`rounded-lg bg-card p-2 ${iconColor}`}>
           <Icon className="h-5 w-5" />
         </div>
       </div>

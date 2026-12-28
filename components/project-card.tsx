@@ -10,13 +10,13 @@ import { cn } from "@/lib/utils"
 import type { ProjectListItem } from "@/lib/types"
 
 const statusStyles: Record<string, string> = {
-    active: "bg-[#dcfce7] text-[#15803d]",
-    completed: "bg-[#dbeafe] text-[#1d4ed8]",
-    archived: "bg-[#f1f5f9] text-[#475569]",
+    active: "bg-success-soft text-success",
+    completed: "bg-info-soft text-info",
+    archived: "bg-muted text-muted-foreground",
     // Fallback for legacy data
-    Active: "bg-[#dcfce7] text-[#15803d]",
-    Stalled: "bg-[#fee2e2] text-[#b91c1c]",
-    Complete: "bg-[#dbeafe] text-[#1d4ed8]",
+    Active: "bg-success-soft text-success",
+    Stalled: "bg-destructive-soft text-destructive",
+    Complete: "bg-info-soft text-info",
 }
 
 interface ProjectCardProps {
@@ -61,12 +61,12 @@ export function ProjectCard({ project, currentUserId, onView }: ProjectCardProps
         <Link href={`/dashboard/workspace/${project.id}`}>
             <Card
                 className={cn(
-                    "relative flex flex-col gap-4 rounded-xl border border-[#e2e8f0] bg-white p-5 shadow-none transition-shadow hover:shadow-md cursor-pointer"
+                    "relative flex flex-col gap-4 rounded-xl border border-border bg-card p-5 shadow-none transition-shadow hover:shadow-md cursor-pointer"
                 )}
             >
             {/* Top row: name + status */}
             <div className="flex items-start justify-between gap-3">
-                <h3 className="text-[15px] font-semibold leading-snug text-[#0f172a] text-pretty">
+                <h3 className="text-[15px] font-semibold leading-snug text-foreground text-pretty">
                     {project.name}
                 </h3>
                 <span
@@ -81,7 +81,7 @@ export function ProjectCard({ project, currentUserId, onView }: ProjectCardProps
             </div>
 
             {/* Description */}
-            <p className="line-clamp-2 text-[13px] leading-relaxed text-[#64748b]">
+            <p className="line-clamp-2 text-[13px] leading-relaxed text-muted-foreground">
                 {project.pitch}
             </p>
 
@@ -90,13 +90,13 @@ export function ProjectCard({ project, currentUserId, onView }: ProjectCardProps
                 {tagsToShow.map((tag) => (
                     <span
                         key={tag}
-                        className="rounded-full bg-[#f1f5f9] px-2.5 py-0.5 text-xs font-medium text-[#475569]"
+                        className="rounded-full bg-muted px-2.5 py-0.5 text-xs font-medium text-muted-foreground"
                     >
                         {tag}
                     </span>
                 ))}
                 {extraTags > 0 && (
-                    <span className="rounded-full bg-[#f1f5f9] px-2.5 py-0.5 text-xs font-medium text-[#94a3b8]">
+                    <span className="rounded-full bg-muted px-2.5 py-0.5 text-xs font-medium text-muted-foreground">
                         +{extraTags} more
                     </span>
                 )}
@@ -105,35 +105,35 @@ export function ProjectCard({ project, currentUserId, onView }: ProjectCardProps
             {/* Features progress */}
             <div className="flex flex-col gap-1.5">
                 <div className="flex items-center justify-between text-xs">
-                    <span className="font-medium text-[#0f172a]">Progress</span>
-                    <span className="text-[#64748b]">
+                    <span className="font-medium text-foreground">Progress</span>
+                    <span className="text-muted-foreground">
                         {project.feature_done} of {project.feature_total} done
                     </span>
                 </div>
                 <Progress
                     value={progressPct}
-                    className="h-1.5 bg-[#f1f5f9] [&>div]:bg-[#7c3aed]"
+                    className="h-1.5 bg-muted [&>div]:bg-ember"
                     aria-label={`${project.feature_done} of ${project.feature_total} features done`}
                 />
             </div>
 
             {/* Creator row */}
             <div className="flex items-center gap-2">
-                <span className="text-xs text-[#64748b]">Lead:</span>
+                <span className="text-xs text-muted-foreground">Lead:</span>
                 <Avatar
                     name={project.creator?.full_name || "Unknown"}
                     avatarUrl={project.creator?.avatar_url}
                 />
-                <span className="text-sm font-medium text-[#0f172a]">
+                <span className="text-sm font-medium text-foreground">
                     {project.creator?.full_name || "Unknown"}
                 </span>
-                <span className="text-xs text-[#94a3b8]">
+                <span className="text-xs text-muted-foreground">
                     · Started {daysAgo(project.created_at)}
                 </span>
             </div>
 
             {/* Bottom action row */}
-            <div className="mt-auto flex items-center justify-between border-t border-[#e2e8f0] pt-4">
+            <div className="mt-auto flex items-center justify-between border-t border-border pt-4">
                 <div className="flex items-center gap-2">
                     {project.contributors.length > 0 ? (
                         <>
@@ -148,18 +148,18 @@ export function ProjectCard({ project, currentUserId, onView }: ProjectCardProps
                                     </div>
                                 ))}
                                 {project.contributors.length > 4 && (
-                                    <div className="-ml-2 flex h-7 w-7 items-center justify-center rounded-full bg-[#f1f5f9] text-[10px] font-semibold text-[#64748b] ring-2 ring-white">
+                                    <div className="-ml-2 flex h-7 w-7 items-center justify-center rounded-full bg-muted text-[10px] font-semibold text-muted-foreground ring-2 ring-white">
                                         +{project.contributors.length - 4}
                                     </div>
                                 )}
                             </div>
-                            <span className="text-xs text-[#64748b]">
+                            <span className="text-xs text-muted-foreground">
                                 {project.contributors.length} contributor
                                 {project.contributors.length === 1 ? "" : "s"}
                             </span>
                         </>
                     ) : (
-                        <span className="text-xs text-[#64748b]">No contributors yet</span>
+                        <span className="text-xs text-muted-foreground">No contributors yet</span>
                     )}
                 </div>
                 {currentUserId !== project.creator?.id && (
@@ -171,7 +171,7 @@ export function ProjectCard({ project, currentUserId, onView }: ProjectCardProps
                             e.stopPropagation()
                             onView(project)
                         }}
-                        className="h-8 border-[#7c3aed] bg-white text-[#7c3aed] hover:bg-[#ede9fe] hover:text-[#7c3aed]"
+                        className="h-8 border-ember bg-card text-ember hover:bg-ember-soft hover:text-ember"
                     >
                         Contribute
                     </Button>
@@ -210,7 +210,7 @@ function Avatar({
     return (
         <div
             className={cn(
-                "flex h-7 w-7 items-center justify-center rounded-full bg-[#ede9fe] text-[11px] font-semibold text-[#7c3aed]",
+                "flex h-7 w-7 items-center justify-center rounded-full bg-ember-soft text-[11px] font-semibold text-ember",
                 ringed && "ring-2 ring-white"
             )}
             aria-hidden="true"
