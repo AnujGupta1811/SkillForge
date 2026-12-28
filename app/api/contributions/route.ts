@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { createClient, createAdminClient } from '@/lib/supabase/server'
 import { sendEmail } from '@/lib/emails/send'
 import { contributionRequestEmail } from '@/lib/emails/templates'
+import { parseContributionRequest } from '@/lib/validation'
 
 export async function POST(req: NextRequest) {
   const supabase = await createClient()
@@ -12,86 +13,93 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
   }
 
-  const body = await req.json()
-  console.log('[contributions POST] Body received:', body)
-  console.log('[contributions POST] User:', user.id)
-
-  const project_id = body.project_id
-  const feature_id = body.feature_id || (body.feature_ids && body.feature_ids[0])
-
-  if (!project_id || !feature_id) {
-    return NextResponse.json({ error: 'project_id and feature_id required' }, { status: 400 })
+  const parsed = parseContributionRequest(await req.json().catch(() => null))
+  if (!parsed.ok) {
+    return NextResponse.json({ error: parsed.error }, { status: 400 })
   }
+  const { project_id, feature_ids } = parsed.value
+  console.log('[contributions POST] User:', user.id, 'features:', feature_ids.length)
 
-  // The feature must belong to this project, and the project to the user's company
+  // The features must belong to this project, and the project to the user's company
   const admin = createAdminClient()
   const [
     { data: engineer },
-    { data: feature },
+    { data: features },
     { data: project },
   ] = await Promise.all([
     admin.from('users').select('full_name, company_domain').eq('id', user.id).maybeSingle(),
-    admin.from('features').select('title, project_id').eq('id', feature_id).maybeSingle(),
+    admin.from('features').select('id, title, project_id, status, assigned_to').in('id', feature_ids),
     admin.from('projects').select('name, created_by, company_domain').eq('id', project_id).maybeSingle(),
   ])
 
-  if (!feature || !project || feature.project_id !== project_id) {
+  if (!project || !features || features.length !== feature_ids.length || features.some((f) => f.project_id !== project_id)) {
     return NextResponse.json({ error: 'Feature not found in this project' }, { status: 404 })
   }
   if (!engineer?.company_domain || engineer.company_domain !== project.company_domain) {
     return NextResponse.json({ error: 'You can only contribute to projects in your company' }, { status: 403 })
   }
+  // The lead starts features directly; a request from them would let them approve points for themselves
+  if (project.created_by === user.id) {
+    return NextResponse.json({ error: 'You lead this project. Use "Start Feature" instead.' }, { status: 400 })
+  }
+  const taken = features.filter((f) => f.status !== 'todo' || f.assigned_to)
+  if (taken.length > 0) {
+    return NextResponse.json(
+      { error: `Already taken: ${taken.map((f) => f.title).join(', ')}` },
+      { status: 409 }
+    )
+  }
 
-  // Check for existing pending request
-  const { data: existing } = await supabase
+  // Check for existing pending requests
+  const { data: existing } = await admin
     .from('contributions')
-    .select('id')
-    .eq('feature_id', feature_id)
+    .select('feature_id')
+    .in('feature_id', feature_ids)
     .eq('user_id', user.id)
     .eq('status', 'pending')
-    .maybeSingle()
 
-  if (existing) {
+  if (existing && existing.length > 0) {
     console.log('[contributions POST] Already has pending request')
     return NextResponse.json({ error: 'Already requested' }, { status: 400 })
   }
 
+  // One insert for all chosen features: either every request is saved or none is
   const { data, error } = await admin
     .from('contributions')
-    .insert({
+    .insert(feature_ids.map((feature_id) => ({
       project_id,
       feature_id,
       user_id: user.id,
-      status: 'pending'
-    })
+      status: 'pending',
+    })))
     .select()
-    .single()
 
   if (error) {
     console.error('[contributions POST] Insert error:', error)
     return NextResponse.json({ error: error.message }, { status: 500 })
   }
 
-  console.log('[contributions POST] Success:', data)
+  console.log('[contributions POST] Success:', data?.length)
 
   // Notify the lead engineer about the new contribution request
-  if (project.created_by && project.created_by !== user.id) {
+  if (project.created_by) {
     const { data: lead } = await admin.from('users').select('email, full_name').eq('id', project.created_by).single()
     if (lead?.email) {
+      const featureTitles = features.map((f) => f.title).join(', ')
       await sendEmail({
         to: lead.email,
-        subject: `New contribution request: ${feature?.title ?? 'a feature'} — ${project.name}`,
+        subject: `New contribution request: ${featureTitles} — ${project.name}`,
         html: contributionRequestEmail({
           leadName: lead.full_name ?? 'there',
           engineerName: engineer?.full_name ?? 'An engineer',
-          featureTitle: feature?.title ?? 'Unknown Feature',
+          featureTitle: featureTitles,
           projectName: project.name ?? 'Unknown Project',
         }),
       })
     }
   }
 
-  return NextResponse.json({ contribution: data })
+  return NextResponse.json({ contributions: data })
 }
 
 export async function GET(req: NextRequest) {

@@ -4,6 +4,7 @@ import { fetchHackerNews } from '@/lib/apis/hackernews'
 import { fetchStackOverflow } from '@/lib/apis/stackoverflow'
 import { getUserAIConfig } from '@/lib/get-user-api-key'
 import { callAI } from '@/lib/ai-call'
+import { parseProblemSearch } from '@/lib/validation'
 
 export async function POST(req: NextRequest) {
   try {
@@ -21,7 +22,11 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
     }
 
-    const { skill, subtopics, difficulty, sources } = await req.json()
+    const parsed = parseProblemSearch(await req.json().catch(() => null))
+    if (!parsed.ok) {
+      return NextResponse.json({ error: parsed.error }, { status: 400 })
+    }
+    const { skill, subtopics, difficulty, sources } = parsed.value
     console.log('[/api/problems] Request:', { skill, subtopics, difficulty, sources })
 
     const fetchers: { name: string; promise: Promise<any> }[] = []

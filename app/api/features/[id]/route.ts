@@ -2,6 +2,8 @@ import { NextRequest, NextResponse } from 'next/server'
 import { createClient, createAdminClient } from '@/lib/supabase/server'
 import { sendEmail } from '@/lib/emails/send'
 import { featureInReviewEmail, featureCompletedEmail, featureChangesRequestedEmail } from '@/lib/emails/templates'
+import { checkFeatureMove, POINTS } from '@/lib/feature-rules'
+import { isUuid, parseFeatureUpdate } from '@/lib/validation'
 
 export async function PATCH(
   req: NextRequest,
@@ -9,6 +11,9 @@ export async function PATCH(
 ) {
   try {
     const { id } = await params
+    if (!isUuid(id)) {
+      return NextResponse.json({ error: 'Feature not found' }, { status: 404 })
+    }
     const supabase = await createClient()
     const { data: { user } } = await supabase.auth.getUser()
 
@@ -16,16 +21,11 @@ export async function PATCH(
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
     }
 
-    const body = await req.json()
-    const { status, assigned_to, review_notes, review_comments } = body
-    const validStatuses = ['todo', 'in_progress', 'in_review', 'done']
-
-    if (status && !validStatuses.includes(status)) {
-      return NextResponse.json(
-        { error: `status must be one of: ${validStatuses.join(', ')}` },
-        { status: 400 }
-      )
+    const parsed = parseFeatureUpdate(await req.json().catch(() => null))
+    if (!parsed.ok) {
+      return NextResponse.json({ error: parsed.error }, { status: 400 })
     }
+    const { status, assigned_to, review_notes, review_comments } = parsed.value
 
     // Fetch the feature
     const { data: feature, error: fetchError } = await supabase
@@ -66,10 +66,26 @@ export async function PATCH(
       )
     }
 
+    // Status changes follow fixed rules (lib/feature-rules.ts); only the lead can approve "done"
+    if (status !== undefined) {
+      const move = checkFeatureMove(feature.status, status, { isLead: isCreator, isAssignee })
+      if (!move.ok) {
+        return NextResponse.json({ error: move.error }, { status: move.status })
+      }
+    }
+
     const adminClient = createAdminClient()
 
-    // A feature can only be assigned to someone in the project's company
+    // A feature can only be assigned before work starts, and only to someone in the project's company.
+    // (Reassigning later would let the lead take a contributor's points.)
     if (assigned_to) {
+      if (feature.status !== 'todo') {
+        return NextResponse.json(
+          { error: 'A feature can only be assigned before work on it starts' },
+          { status: 409 }
+        )
+      }
+
       const { data: assignee } = await adminClient
         .from('users')
         .select('company_domain')
@@ -84,25 +100,28 @@ export async function PATCH(
       }
     }
 
-    // Build the update payload
-    const updatePayload: Record<string, string | null> = {}
-    if (status) updatePayload.status = status
-    if (assigned_to) updatePayload.assigned_to = assigned_to
-    if (review_notes !== undefined) updatePayload.review_notes = review_notes ?? null
-    if (review_comments !== undefined) updatePayload.review_comments = review_comments ?? null
-
-    if (Object.keys(updatePayload).length === 0) {
+    // Work in progress always needs someone assigned
+    if (status === 'in_progress' && !assigned_to && !feature.assigned_to) {
       return NextResponse.json(
-        { error: 'Nothing to update. Provide status and/or assigned_to.' },
+        { error: 'Assign the feature to someone before starting it' },
         { status: 400 }
       )
     }
 
-    // Update the feature (server key; the permission checks above decide who gets here)
+    // Build the update payload
+    const updatePayload: Record<string, string | null> = {}
+    if (status) updatePayload.status = status
+    if (assigned_to) updatePayload.assigned_to = assigned_to
+    if (review_notes !== undefined) updatePayload.review_notes = review_notes
+    if (review_comments !== undefined) updatePayload.review_comments = review_comments
+
+    // Update the feature (server key; the permission checks above decide who gets here).
+    // It only saves if the status is still what we read, so two clicks can't both count.
     const { data: updated, error: updateError } = await adminClient
       .from('features')
       .update(updatePayload)
       .eq('id', id)
+      .eq('status', feature.status)
       .select(`
         id,
         project_id,
@@ -119,11 +138,17 @@ export async function PATCH(
           avatar_url
         )
       `)
-      .single()
+      .maybeSingle()
 
     if (updateError) {
       console.error('[features/id] Update error:', updateError)
       return NextResponse.json({ error: updateError.message }, { status: 500 })
+    }
+    if (!updated) {
+      return NextResponse.json(
+        { error: 'This feature was just changed by someone else. Refresh and try again.' },
+        { status: 409 }
+      )
     }
 
     // Notify lead engineer when a feature is submitted for review
@@ -175,20 +200,22 @@ export async function PATCH(
       }
     }
 
-    // Award points and notify contributor when feature is marked done
-    if (status === 'done' && (feature.assigned_to || assigned_to)) {
-      const awardUserId = feature.assigned_to || assigned_to
+    // Award points and notify contributor when feature is marked done.
+    // This runs once per feature: "done" can only be reached from "in review" by the lead,
+    // nothing moves out of "done", and the conditional update above lets only one request through.
+    if (status === 'done' && feature.assigned_to) {
+      const awardUserId = feature.assigned_to
 
       const { error: rpcError } = await adminClient.rpc('increment_points', {
         user_id: awardUserId,
-        amount: 20,
+        amount: POINTS.featureCompleted,
       })
       if (rpcError) console.error('[features/id] RPC increment_points error:', rpcError)
 
       const { error: insertError } = await adminClient.from('point_events').insert({
         user_id: awardUserId,
         event_type: 'feature_completed',
-        points: 20,
+        points: POINTS.featureCompleted,
         metadata: {
           project_id: feature.project_id,
           feature_id: feature.id,
