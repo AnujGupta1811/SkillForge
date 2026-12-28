@@ -20,9 +20,9 @@ Before the field project, the repository had 18 commits from 30 April to 15 May 
 | 2026-12-28 12:18 | `6f13a7b` | 3 Database and tests | baseline migration from the live export; once-only points in the database; API key columns hidden; 65 tests | 26 files, +1433 −68 |
 | 2026-12-28 13:21 | `27f3d4d` | 4 UI and UX | Forge colour system; loading, error and empty states; landing page; manager dashboard; mobile, keyboard and contrast fixes | 50 files, +1274 −1467 |
 | 2026-12-28 13:44 | `3d1b119` | 5 Manager report | CSV of each engineer's contributions (managers only, own company); 16 more tests | 7 files, +465 −28 |
-| 2026-12-28 | (see `git log`) | 6 Documentation | README, `docs/`, database rules check (`supabase/tests/`) | – |
+| 2026-12-28 14:03 | `55be09b` | 6 Documentation | README, `docs/`, diagrams, database rules check (`supabase/tests/`) | 15 files, +743 −66 |
 
-**Pull request #2** (the first six commits, `e0fa190` to `6f13a7b`) was opened at 12:21 and merged at 12:38 IST on 28 Dec 2026, as merge commit `6cddeea`, which Vercel deployed to production. Phases 4–6 were committed afterwards; they go live with a later merge.
+**Pull request #2** (the first six commits, `e0fa190` to `6f13a7b`) was opened at 12:21 and merged at 12:38 IST on 28 Dec 2026, as merge commit `6cddeea`, which Vercel deployed to production. **Pull request #3** (`27f3d4d`, `3d1b119`, `55be09b`) was opened and merged at 14:06 IST on 28 Dec 2026, as merge commit `c9a6f8d`, which Vercel deployed to production at 14:07 IST.
 
 ## Changes made outside git (28 Dec 2026)
 
@@ -41,6 +41,7 @@ These were done by hand in the Supabase and Vercel dashboards. The evidence is t
 | Saved AI keys encrypted (`scripts/encrypt-existing-api-keys.mjs --apply`) | local, against live | `Encrypted 5 key(s); 0 failed`; re-check `0 key(s) were plain text`; decrypt check 5/5 (2 Anthropic, 3 Gemini) |
 | Signed in on the live site after encryption | live site | Settings showed the saved key as `••••…mgAA`, so the Vercel secret matches |
 | `http://localhost:3000/**` added to Auth Redirect URLs (for local Google sign-in) | Supabase | local Google sign-in worked afterwards |
+| PR #3 merged and deployed; live site checked | GitHub, Vercel, live site | deployment for `c9a6f8d` reported success; the landing page shows the new headline with no invented figures; `/api/manager/report` returns `401` when logged out; unknown pages return `404` with the new screen; public pages have 0 px sideways scrolling at 390 px |
 
 ## What each phase found and fixed
 
